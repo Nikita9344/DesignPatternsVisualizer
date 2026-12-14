@@ -8,9 +8,16 @@ diagram that grows with the code, or a sequence diagram of the program running.
 
 The point is to get you to the practising part faster.
 
-Currently implemented: the whole **creational** family: Factory Method,
-Abstract Factory, Builder, Prototype and Singleton. The engine is built for all
-22 Gang of Four patterns; structural and behavioral patterns come next.
+All 22 Gang of Four patterns are implemented, in the three families:
+
+| Family | Patterns |
+| --- | --- |
+| Creational | Factory Method, Abstract Factory, Builder, Prototype, Singleton |
+| Structural | Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy |
+| Behavioral | Chain of Responsibility, Command, Iterator, Mediator, Memento, Observer, State, Strategy, Template Method, Visitor |
+
+Every example is set in one domain of this project's own, an online store, so
+the patterns can be compared side by side.
 
 ## How it works
 
@@ -39,7 +46,9 @@ Beyond the colours, each walkthrough has:
 - **The picture.** A class diagram derived from the step's own code (never drawn
   by hand). Boxes are coloured by what the type is: contracts blue, concrete
   classes yellow, the client grey. Patterns with parallel hierarchies get a
-  "ladder": one column per hierarchy, each concrete class across from its partner, or, on "Run it" steps, a sequence diagram with `loop`, `alt` and
+  "ladder": one column per hierarchy, each concrete class across from its partner.
+  Edges are routed only through the gaps between boxes, so none crosses a class
+  and none runs diagonally; labels never overlap, or, on "Run it" steps, a sequence diagram with `loop`, `alt` and
   `opt` boxes, with the executing lines marked in the code.
 - **Forks.** Where a pattern has real alternatives (double-checked locking,
   holder or enum), the step offers them side by side. The walkthrough continues
@@ -99,8 +108,10 @@ app/
     authoring.py      StepSpec / OptionSpec / TraceSpec -> a validated Pattern
     java_structure.py derives class diagrams from the Java itself
     layout.py         lanes become columns, contracts sit above implementations
-  patterns/
-    singleton.py      content only: prose, facts, and the Java each step changes
+  patterns/           content only: prose, facts, and the Java each step changes
+    creational/       one module per pattern, listed in the family's PATTERNS
+    structural/
+    behavioral/
   registry.py         the only module that knows which patterns exist
   main.py             FastAPI routes
   templates/          the single page
@@ -110,19 +121,24 @@ tests/
 
 ### Adding a pattern
 
-1. Write `app/patterns/<name>.py` calling `build_pattern(...)`. Each `StepSpec`
+1. Write `app/patterns/<family>/<name>.py` calling `build_pattern(...)`. Each `StepSpec`
    names only the Java files that step adds or changes. A fork step lists
    `OptionSpec`s instead and marks one `recommended`. A `TraceSpec` describes
    the runtime story, pointing at code by a snippet rather than a line number.
    For patterns with parallel hierarchies, declare `lanes` and pin each type to
    one with `type_lanes`.
-2. Add it to `ALL_PATTERNS` in `app/patterns/__init__.py`.
+2. Add it to `PATTERNS` in `app/patterns/<family>/__init__.py`, in catalogue
+   order.
 
 That is the whole job: no HTML, CSS or JavaScript. The engine accumulates the
 snapshots, diffs them for highlights, derives and lays out the diagrams, and
 resolves the trace's snippets to line numbers (failing if one is missing or
 ambiguous). The registry-wide tests and the `javac` suite start covering the
 new pattern immediately.
+
+The one picture not derived from code is a pattern's state diagram (used by
+State). It is described as data, and a test checks every arrow against the
+transitions in the Java, and every transition in the Java against the arrows.
 
 ## API
 
@@ -206,7 +222,7 @@ Pattern content is cross-checked against
 [refactoring.guru](https://refactoring.guru/design-patterns/singleton) and
 grounded in the primary literature:
 
-- Gamma, Helm, Johnson & Vlissides, *Design Patterns* (1994), Singleton, pp. 127-134.
+- Gamma, Helm, Johnson & Vlissides, *Design Patterns* (1994), Singleton, from p. 127.
 - Bloch, *Effective Java*, 3rd ed. (2018), items 3 and 83.
 - Goetz et al., *Java Concurrency in Practice* (2006), section 16.2.
 

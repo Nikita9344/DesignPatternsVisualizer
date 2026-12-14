@@ -50,6 +50,14 @@ class TestTypes:
         assert info.extends == ["B"]
         assert info.implements == ["D", "E"]
 
+    def test_a_wrapped_header_is_read_whole(self) -> None:
+        source = (
+            "public class A extends B\n        implements C, D {\n\n    private int x;\n}\n"
+        )
+        info = parse_type("A.java", source)
+        assert (info.extends, info.implements) == (["B"], ["C", "D"])
+        assert [m.text for m in info.members] == ["- x: int"]
+
     def test_file_name_must_match_the_type(self) -> None:
         with pytest.raises(JavaParseError, match="must match"):
             parse_type("B.java", "public class A {\n}\n")

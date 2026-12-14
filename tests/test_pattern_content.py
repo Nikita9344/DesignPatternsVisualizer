@@ -7,7 +7,7 @@ option cannot lose its volatile, and the trace must show one construction.
 
 from __future__ import annotations
 
-from app.patterns.singleton import SINGLETON
+from app.patterns.creational.singleton import SINGLETON
 from app.schemas import Reveal, StepRole
 
 

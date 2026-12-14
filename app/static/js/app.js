@@ -123,13 +123,17 @@ function writeHash() {
 
 function renderTabs() {
   dom.tabs.replaceChildren();
-  let lastCategory = null;
+  // One row per family, so a family's tabs never wrap into the next one's.
+  let row = null;
   state.summaries.forEach((summary) => {
-    if (summary.category !== lastCategory) {
+    if (!row || row.dataset.category !== summary.category) {
+      row = el('div', 'tab-family');
+      row.dataset.category = summary.category;
+      row.setAttribute('role', 'presentation');
       const label = el('span', 'tab-category', CATEGORY_LABELS[summary.category] || summary.category);
       label.setAttribute('aria-hidden', 'true');
-      dom.tabs.append(label);
-      lastCategory = summary.category;
+      row.append(label);
+      dom.tabs.append(row);
     }
     const tab = el('button', 'tab', summary.name);
     tab.type = 'button';
@@ -138,7 +142,7 @@ function renderTabs() {
     tab.setAttribute('aria-selected', String(state.pattern && summary.id === state.pattern.id));
     tab.title = summary.intent;
     tab.addEventListener('click', () => selectPattern(summary.id));
-    dom.tabs.append(tab);
+    row.append(tab);
   });
 }
 

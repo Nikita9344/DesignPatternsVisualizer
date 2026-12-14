@@ -247,6 +247,8 @@ ABSTRACT_FACTORY = build_pattern(
         "Which family to use is a configuration decision, and client code should never "
         "name a concrete class.",
         "New families will arrive more often than new kinds of product.",
+        "A class has a set of factory methods that blur its main job: extract them into "
+        "a stand-alone factory, or a full abstract factory.",
     ],
     pitfalls=[
         "Adding a new kind of product touches the abstract factory and every concrete "
@@ -344,6 +346,17 @@ ABSTRACT_FACTORY = build_pattern(
         Related(
             pattern_id="singleton",
             distinction="A concrete factory is often a singleton: one per family is enough.",
+        ),
+        Related(
+            pattern_id="facade",
+            distinction="If all you need is to hide how a subsystem's objects are "
+            "created, an abstract factory can do that job instead of a facade.",
+        ),
+        Related(
+            pattern_id="bridge",
+            distinction="When some abstractions can only work with specific "
+            "implementations, an abstract factory can encapsulate those pairings and "
+            "hide them from the client.",
         ),
     ],
     steps=[
@@ -550,7 +563,7 @@ ABSTRACT_FACTORY = build_pattern(
     example_url="https://refactoring.guru/design-patterns/abstract-factory/java/example",
     further_reading=[
         "Gamma, Helm, Johnson & Vlissides, Design Patterns: Elements of Reusable "
-        "Object-Oriented Software (1994), Abstract Factory, pp. 87-95 - the original "
+        "Object-Oriented Software (1994), Abstract Factory, from p. 87 - the original "
         "formulation, including why new kinds of product are hard to support.",
     ],
 )

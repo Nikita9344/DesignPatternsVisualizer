@@ -51,20 +51,6 @@ function compact(values) {
   return new Map(used.map((value, index) => [value, index]));
 }
 
-/** Where the segment from a's centre toward b's centre leaves rectangle a. */
-function exitPoint(a, b) {
-  const ax = a.x + a.width / 2;
-  const ay = a.y + a.height / 2;
-  const dx = b.x + b.width / 2 - ax;
-  const dy = b.y + b.height / 2 - ay;
-  if (!dx && !dy) return { x: ax, y: ay };
-  const scale = Math.min(
-    dx ? a.width / 2 / Math.abs(dx) : Infinity,
-    dy ? a.height / 2 / Math.abs(dy) : Infinity,
-  );
-  return { x: ax + dx * scale, y: ay + dy * scale };
-}
-
 function markers(defs, id, role) {
   const make = (name, path, filled, colour) => {
     const marker = svg('marker', {
@@ -127,7 +113,17 @@ export function renderGraph(container, graph, { role }) {
     return a !== b && colIndex.get(a.col) === 0 && colIndex.get(b.col) === 0
       && Math.abs(rowIndex.get(a.row) - rowIndex.get(b.row)) > 1;
   });
-  const left = MARGIN + (usesLeftGutter ? 64 : 0);
+  // Room for a gutter line plus its label (the longest, «creates», is ~60px).
+  const GUTTER_ROOM = 96;
+  const left = MARGIN + (usesLeftGutter ? GUTTER_ROOM : 0);
+  const lastCol = colWidths.length - 1;
+  const usesRightGutter = graph.edges.some((edge) => {
+    const a = graph.nodes.find((n) => n.id === edge.source);
+    const b = graph.nodes.find((n) => n.id === edge.target);
+    return a !== b && lastCol > 0 && colIndex.get(a.col) === lastCol
+      && colIndex.get(b.col) === lastCol
+      && Math.abs(rowIndex.get(a.row) - rowIndex.get(b.row)) > 1;
+  });
   // Self-loops stick out to the right of their node; reserve room for them,
   // but only in the columns that actually have one.
   const loopCols = new Set(
@@ -150,9 +146,9 @@ export function renderGraph(container, graph, { role }) {
   });
 
   const totalWidth =
-    left + MARGIN + colWidths.reduce((sum, w) => sum + w, 0)
+    left + MARGIN + (usesRightGutter ? GUTTER_ROOM : 0) + colWidths.reduce((sum, w) => sum + w, 0)
     + (colWidths.length - 1) * GAP_X + colWidths.reduce((sum, _, c) => sum + loopRoom(c), 0);
-  const totalHeight =
+  let totalHeight =
     top + MARGIN + rowHeights.reduce((sum, h) => sum + h, 0) + (rowHeights.length - 1) * GAP_Y;
 
   const root = svg('svg', {
@@ -190,6 +186,7 @@ export function renderGraph(container, graph, { role }) {
 
   const edgeText = [];
   const nodeText = [];
+  const labels = [];
 
   // Edges under nodes. Parallel edges between one pair fan out.
   const pairCount = new Map();
@@ -198,10 +195,69 @@ export function renderGraph(container, graph, { role }) {
   // never cut through the sibling between (a ladder's third product -> its
   // interface). Each one gets its own offset so parallel paths stay apart.
   const gutterUse = new Map();
+
+  // Channel routing. Nodes sit on a grid, so the gaps between rows and between
+  // columns are free space ("channels"). Every edge that cannot be a short
+  // straight connector travels only along channels and enters a box through
+  // its side, so no edge ever passes through a box. Edges sharing a channel,
+  // or a side of a box, fan out onto separate tracks.
+  const occupied = new Set([...boxes.values()].map((b) => `${b.c},${b.r}`));
+  const lastRow = rowHeights.length - 1;
+  const rowGap = (r, below) =>
+    (below ? rowY[r] + rowHeights[r] + GAP_Y / 2 : rowY[r] - GAP_Y / 2);
+  const colGap = (c, right) =>
+    (right ? colX[c] + colWidths[c] + loopRoom(c) + GAP_X / 2 : colX[c] - GAP_X / 2);
+  const tracks = new Map();
+  let roomBelow = false;
+  const fan = (key, step) => {
+    const k = tracks.get(key) || 0;
+    tracks.set(key, k + 1);
+    return k === 0 ? 0 : (k % 2 ? -1 : 1) * Math.ceil(k / 2) * step;
+  };
+  // Labels on a shared row channel are placed after every edge is routed, so
+  // they can be spaced evenly by how many share it.
+  const channelLabels = new Map();
+  const blockedRow = (a, b) => {
+    for (let c = Math.min(a.c, b.c) + 1; c < Math.max(a.c, b.c); c += 1) {
+      if (occupied.has(`${c},${a.r}`)) return true;
+    }
+    return false;
+  };
+  // A straight connector between neighbours, perfectly horizontal or vertical:
+  // it runs through the middle of the span both boxes share.
+  const straight = (a, b, spread) => {
+    if (a.r === b.r) {
+      const y = (Math.max(a.y, b.y) + Math.min(a.y + a.height, b.y + b.height)) / 2 + spread;
+      return a.x < b.x ? [a.x + a.width, y, b.x, y] : [a.x, y, b.x + b.width, y];
+    }
+    const x = (Math.max(a.x, b.x) + Math.min(a.x + a.width, b.x + b.width)) / 2 + spread;
+    return a.y < b.y ? [x, a.y + a.height, x, b.y] : [x, a.y, x, b.y + b.height];
+  };
+  // Several «creates» or «uses» arrows leaving one box share a single label
+  // where they leave it, rather than one label each crowding the same corner.
+  const bundleKey = (edge) =>
+    (['creates', 'uses'].includes(edge.kind) ? `${edge.source}|${edge.kind}` : null);
+  const bundleCount = new Map();
+  const bundles = new Map();
   graph.edges.forEach((edge) => {
     const key = [edge.source, edge.target].sort().join('|');
     pairCount.set(key, (pairCount.get(key) || 0) + 1);
+    const bundle = bundleKey(edge);
+    if (bundle) bundleCount.set(bundle, (bundleCount.get(bundle) || 0) + 1);
   });
+  const addLabel = (label, labelAt, isNew) => {
+    const text = svg('text', {
+      class: `edge-label${isNew ? ' is-new' : ''}`,
+      x: labelAt.x,
+      y: labelAt.y,
+      'text-anchor': labelAt.anchor || 'middle',
+    }, label);
+    if (labelAt.channel) {
+      if (!channelLabels.has(labelAt.channel)) channelLabels.set(labelAt.channel, []);
+      channelLabels.get(labelAt.channel).push({ text, ...labelAt });
+    }
+    labels.push(text);
+  };
 
   graph.edges.forEach((edge) => {
     const key = [edge.source, edge.target].sort().join('|');
@@ -212,7 +268,7 @@ export function renderGraph(container, graph, { role }) {
     const head = ['implements', 'extends'].includes(edge.kind) ? 'tri' : 'arrow';
     const marker = `url(#${id}-${head}${edge.is_new ? '-new' : ''})`;
     const style = edge.is_new ? `stroke: var(--role-${role}-ink)` : undefined;
-    const group = svg('g', { class: cls });
+    const group = svg('g', { class: cls, 'data-source': edge.source, 'data-target': edge.target });
     const label = edge.kind === 'has' || edge.kind === 'has_many'
       ? `${edge.label}${edge.kind === 'has_many' ? ' [*]' : ''}`
       : ['creates', 'uses'].includes(edge.kind) ? `«${edge.kind}»` : edge.label;
@@ -251,25 +307,95 @@ export function renderGraph(container, graph, { role }) {
     } else {
       const b = boxes.get(edge.target);
       const spread = (nth - (pairCount.get(key) - 1) / 2) * 16;
-      const start = exitPoint(a, b);
-      const end = exitPoint(b, a);
-      const length = Math.hypot(end.x - start.x, end.y - start.y) || 1;
-      const nx = (-(end.y - start.y) / length) * spread;
-      const ny = ((end.x - start.x) / length) * spread;
-      group.append(svg('line', {
-        x1: start.x + nx, y1: start.y + ny, x2: end.x + nx, y2: end.y + ny,
-        'marker-end': marker,
-        style,
-      }));
-      labelAt = { x: (start.x + end.x) / 2 + nx, y: (start.y + end.y) / 2 + ny - 5, anchor: 'middle' };
+      const neighbours = (a.c === b.c && Math.abs(a.r - b.r) === 1)
+        || (a.r === b.r && !blockedRow(a, b));
+      if (neighbours) {
+        const [x1, y1, x2, y2] = straight(a, b, spread);
+        group.append(svg('line', { x1, y1, x2, y2, 'marker-end': marker, style }));
+        labelAt = { x: (x1 + x2) / 2, y: (y1 + y2) / 2 - 5, anchor: 'middle' };
+      } else if (a.r === b.r) {
+        // Same row with a box in between: drop into the gap below (or above,
+        // on the last row), run along it, and come back up into the target.
+        // A single row has no gap above, so it detours below and the canvas
+        // grows to hold the detour.
+        const below = a.r < lastRow || lastRow === 0;
+        if (below && a.r === lastRow) roomBelow = true;
+        const side = below ? 'B' : 'T';
+        const hy = rowGap(a.r, below) + fan(`h${a.r}${below}`, 7);
+        const sx = a.x + a.width / 2 + fan(`p${edge.source}${side}`, 12);
+        const tx = b.x + b.width / 2 + fan(`p${edge.target}${side}`, 12);
+        const sy = below ? a.y + a.height : a.y;
+        const ty = below ? b.y + b.height : b.y;
+        group.append(svg('path', {
+          d: `M${sx},${sy} V${hy} H${tx} V${ty}`, 'marker-end': marker, style,
+        }));
+        labelAt = { channel: `h${a.r}${below}`, x1: sx, x2: tx, y: hy - 4 };
+      } else {
+        // Different rows: leave through the top or bottom into the row gap,
+        // run along it to the column gap beside the target, then along that
+        // to the target's side.
+        const below = b.r > a.r;
+        const right = a.c > b.c;
+        const sx = a.x + a.width / 2 + fan(`p${edge.source}${below ? 'B' : 'T'}`, 12);
+        const sy = below ? a.y + a.height : a.y;
+        const hy = rowGap(a.r, below) + fan(`h${a.r}${below}`, 7);
+        const vx = colGap(b.c, right) + fan(`v${b.c}${right}`, 7);
+        const ty = b.y + b.height / 2 + fan(`p${edge.target}${right ? 'R' : 'L'}`, 9);
+        const tx = right ? b.x + b.width : b.x;
+        group.append(svg('path', {
+          d: `M${sx},${sy} V${hy} H${vx} V${ty} H${tx}`, 'marker-end': marker, style,
+        }));
+        labelAt = Math.abs(vx - sx) > 60
+          ? { channel: `h${a.r}${below}`, x1: sx, x2: vx, y: hy - 4 }
+          : { x: vx + (right ? 4 : -4), y: (hy + ty) / 2, anchor: right ? 'start' : 'end' };
+      }
     }
-    if (label) {
-      group.append(svg('text', {
-        class: 'edge-label', x: labelAt.x, y: labelAt.y, 'text-anchor': labelAt.anchor,
-      }, label));
+    const bundle = bundleKey(edge);
+    if (bundle && bundleCount.get(bundle) > 1) {
+      const first = group.firstChild;
+      const start = first.tagName === 'line'
+        ? [Number(first.getAttribute('x1')), Number(first.getAttribute('y1'))]
+        : first.getAttribute('d').slice(1).split(/[ ,]/).slice(0, 2).map(Number);
+      if (!bundles.has(bundle)) bundles.set(bundle, { label, box: a, members: [] });
+      bundles.get(bundle).members.push({ start, labelAt, isNew: edge.is_new });
+    } else if (label) {
+      addLabel(label, labelAt, edge.is_new);
     }
     root.append(group);
     edgeText.push(`${edge.source} ${EDGE_WORD[edge.kind]} ${edge.target}${edge.label && edge.kind !== 'creates' ? ` (${edge.label})` : ''}`);
+  });
+
+  if (roomBelow) {
+    // Half a gap to the first track, then 7px per extra track, plus a margin.
+    totalHeight += GAP_Y / 2 + 7 * (tracks.get(`h${lastRow}true`) || 1);
+    root.setAttribute('height', String(Math.ceil(totalHeight)));
+    root.setAttribute('viewBox', `0 0 ${Math.ceil(totalWidth)} ${Math.ceil(totalHeight)}`);
+  }
+
+  bundles.forEach(({ label, box, members }) => {
+    // Arrows leaving through the same top or bottom side share one label,
+    // just beside them; any others keep a label each.
+    const bySide = new Map();
+    members.forEach((m) => {
+      const y = m.start[1];
+      const side = Math.abs(y - box.y) < 1 ? 'top'
+        : Math.abs(y - (box.y + box.height)) < 1 ? 'bottom' : null;
+      const key = side || `own${bySide.size}`;
+      if (!bySide.has(key)) bySide.set(key, []);
+      bySide.get(key).push(m);
+    });
+    bySide.forEach((group, side) => {
+      if (group.length < 2 || side.startsWith('own')) {
+        group.forEach((m) => addLabel(label, m.labelAt, m.isNew));
+        return;
+      }
+      const x = Math.min(...group.map((m) => m.start[0])) - 6;
+      const y = group[0].start[1];
+      // Clear of the box's "new" ring, which sits 4px outside it.
+      addLabel(label, {
+        x, y: side === 'top' ? y - 11 : y + 19, anchor: 'end',
+      }, group.some((m) => m.isNew));
+    });
   });
 
   graph.nodes.forEach((node) => {
@@ -329,6 +455,81 @@ export function renderGraph(container, graph, { role }) {
     const memberText = members.length ? `: ${members.map((m) => m.text).join('; ')}` : '';
     nodeText.push(`${kind} ${node.label}${node.is_new ? ' (new)' : ''}${memberText}`);
   });
+
+  // Labels on a shared channel start evenly spaced along their own segment.
+  const segments = new Map();
+  channelLabels.forEach((group) => {
+    group.forEach((entry, i) => {
+      const x = entry.x1 + ((entry.x2 - entry.x1) * (i + 1)) / (group.length + 1);
+      entry.text.setAttribute('x', String(x));
+      entry.text.setAttribute('y', String(entry.y));
+      segments.set(entry.text, [Math.min(entry.x1, entry.x2), Math.max(entry.x1, entry.x2)]);
+    });
+  });
+
+  // Then every label claims a little personal space, so neighbours never
+  // touch. Labels that cannot move sideways go first; a channel label then
+  // slides along its own line to the nearest clear spot, and only if there is
+  // none does a label step to the next line up or down. Widths come from the
+  // monospace metric, so this needs no DOM measurement.
+  const ROOM_X = 12;
+  const ROOM_Y = 6;
+  const placed = [];
+  const rectOf = (text) => {
+    const width = text.textContent.length * MONO_CHAR;
+    const x = Number(text.getAttribute('x'));
+    const y = Number(text.getAttribute('y'));
+    const anchor = text.getAttribute('text-anchor');
+    const left = anchor === 'start' ? x : anchor === 'end' ? x - width : x - width / 2;
+    return { left, right: left + width, top: y - 10, bottom: y + 3 };
+  };
+  // A label may sit right beside a box, but never on one or off the picture.
+  const blocked = (r) => r.left < 0 || r.top < 0 || r.right > totalWidth || r.bottom > totalHeight
+    || [...boxes.values()].some((b) => r.left < b.x + b.width - 1 && b.x + 1 < r.right
+      && r.top < b.y + b.height - 1 && b.y + 1 < r.bottom);
+  // How bad a spot is: 0 is clear, crowding a neighbour is tolerable, sitting
+  // on a box or off the picture is not.
+  const cost = (r) => (blocked(r) ? 1000 : 0)
+    + placed.filter((q) => r.left < q.right + ROOM_X && q.left < r.right + ROOM_X
+      && r.top < q.bottom + ROOM_Y && q.top < r.bottom + ROOM_Y).length;
+  const settle = (text) => {
+    const x0 = Number(text.getAttribute('x'));
+    const y0 = Number(text.getAttribute('y'));
+    // Candidates in order of preference: where it is, sliding along its own
+    // channel line, then stepping a full line up or down.
+    const candidates = [[x0, y0]];
+    const span = segments.get(text);
+    if (span) {
+      const half = (text.textContent.length * MONO_CHAR) / 2;
+      for (let d = 8; d <= span[1] - span[0]; d += 8) {
+        [x0 - d, x0 + d].forEach((x) => {
+          if (x >= span[0] + half + 4 && x <= span[1] - half - 4) candidates.push([x, y0]);
+        });
+      }
+    }
+    const step = 13 + ROOM_Y + 1;
+    for (let k = 1; k <= 8; k += 1) {
+      candidates.push([x0, y0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * step]);
+    }
+    let best = null;
+    for (const [x, y] of candidates) {
+      text.setAttribute('x', String(x));
+      text.setAttribute('y', String(y));
+      const score = cost(rectOf(text));
+      if (!best || score < best.score) best = { x, y, score };
+      if (score === 0) break;
+    }
+    text.setAttribute('x', String(best.x));
+    text.setAttribute('y', String(best.y));
+    placed.push(rectOf(text));
+  };
+  labels.filter((text) => !segments.has(text)).forEach(settle);
+  labels.filter((text) => segments.has(text)).forEach(settle);
+
+  // Edge labels last, on their halo, so no line or box ever hides one.
+  const labelLayer = svg('g', { class: 'edge-labels' });
+  labels.forEach((label) => labelLayer.append(label));
+  root.append(labelLayer);
 
   container.append(root);
   return [...nodeText, ...edgeText];
