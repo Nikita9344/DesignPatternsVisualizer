@@ -352,6 +352,11 @@ DECORATOR = build_pattern(
             distinction="Chain handlers may stop a request; decorators must always pass "
             "it on.",
         ),
+        Related(
+            pattern_id="prototype",
+            distinction="Designs that stack many decorators or build big composites can "
+            "clone structures with Prototype instead of rebuilding them.",
+        ),
     ],
     steps=[
         StepSpec(

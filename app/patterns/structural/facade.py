@@ -141,8 +141,9 @@ FACADE = build_pattern(
         ),
         Fact(
             id="simple-entry-point",
-            text="A facade offers a simple interface to the part of a subsystem a "
-            "client actually needs.",
+            text="A facade offers a simple interface to the part of a subsystem a client "
+            "actually needs, and usually sets the subsystem up and manages its lifecycle "
+            "itself.",
         ),
         Fact(
             id="sequences-only",
@@ -155,7 +156,8 @@ FACADE = build_pattern(
         ),
         Fact(
             id="isolates-change",
-            text="Changes inside the subsystem stop at the facade; its clients do not change.",
+            text="Changes inside the subsystem stop at the facade, as long as clients go "
+            "through it, so those clients do not change.",
         ),
         Fact(
             id="god-object",
@@ -193,6 +195,17 @@ FACADE = build_pattern(
             pattern_id="abstract-factory",
             distinction="If all you want to hide is how subsystem objects are created, "
             "an abstract factory is the lighter tool.",
+        ),
+        Related(
+            pattern_id="flyweight",
+            distinction="Flyweight shows how to make many small objects cheap; a facade "
+            "makes one object stand for a whole subsystem.",
+        ),
+        Related(
+            pattern_id="proxy",
+            distinction="Both front a complex entity and set it up themselves, but a "
+            "proxy has the same interface as its service, so the two are "
+            "interchangeable.",
         ),
     ],
     steps=[

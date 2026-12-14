@@ -144,8 +144,9 @@ ADAPTER = build_pattern(
     when_to_use=[
         "You want to use an existing class, often third-party or legacy, whose "
         "interface does not match the one your code expects.",
-        "Several classes need the same missing translation, and you would rather "
-        "write it once than at every call site.",
+        "Several existing subclasses lack some common functionality that cannot be added "
+        "to their superclass: wrap them in an adapter instead of extending each one (a "
+        "shape that looks much like Decorator).",
         "The class you are adapting cannot or should not be changed.",
     ],
     pitfalls=[

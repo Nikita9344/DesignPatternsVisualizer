@@ -220,8 +220,8 @@ FLYWEIGHT = build_pattern(
     related=[
         Related(
             pattern_id="singleton",
-            distinction="Singleton keeps one instance; Flyweight keeps one immutable "
-            "instance per distinct shared state.",
+            distinction="Singleton keeps one instance, which may be mutable; Flyweight "
+            "keeps one immutable instance per distinct shared state.",
         ),
         Related(
             pattern_id="composite",

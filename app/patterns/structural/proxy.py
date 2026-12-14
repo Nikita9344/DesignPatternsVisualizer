@@ -145,6 +145,8 @@ PROXY = build_pattern(
         "Access to a service needs checking, logging or counting, without changing the "
         "service or its callers.",
         "The service is third-party or final, so the extra behaviour cannot go inside it.",
+        "The service lives on another machine, and callers should be able to use it as "
+        "if it were local.",
     ],
     pitfalls=[
         "A cache can serve stale answers; decide how and when entries expire.",
@@ -188,12 +190,14 @@ PROXY = build_pattern(
         Fact(
             id="manages-lifecycle",
             text="A proxy usually creates and manages its service itself, often lazily "
-            "on first use.",
+            "on first use, and can answer even when the service is not ready or not "
+            "available.",
         ),
         Fact(
             id="kinds",
             text="Common kinds: virtual (lazy), caching, protection (access control), "
-            "remote, and logging proxies.",
+            "remote, logging, and smart references (free the service once no client uses "
+            "it).",
         ),
         Fact(
             id="plan-b",

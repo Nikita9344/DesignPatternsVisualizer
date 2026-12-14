@@ -322,6 +322,20 @@ COMPOSITE = build_pattern(
             pattern_id="builder",
             distinction="Builders are a natural way to assemble complex trees step by step.",
         ),
+        Related(
+            pattern_id="chain-of-responsibility",
+            distinction="A request can travel from a leaf up through its parents to the "
+            "root of the tree, which is a chain of responsibility.",
+        ),
+        Related(
+            pattern_id="flyweight",
+            distinction="Shared leaf nodes of a big tree can be flyweights, to save memory.",
+        ),
+        Related(
+            pattern_id="prototype",
+            distinction="Designs that use Composite and Decorator heavily can clone "
+            "whole structures with Prototype instead of rebuilding them.",
+        ),
     ],
     steps=[
         StepSpec(

@@ -280,6 +280,12 @@ BRIDGE = build_pattern(
             distinction="A builder's director plays the abstraction and the builders "
             "the implementations, a Bridge in all but name.",
         ),
+        Related(
+            pattern_id="state",
+            distinction="State has the same shape, delegating to helper objects. "
+            "State's helpers switch as the object changes; Bridge's implementation is "
+            "paired with the abstraction by design.",
+        ),
     ],
     steps=[
         StepSpec(
