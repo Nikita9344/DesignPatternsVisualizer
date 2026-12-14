@@ -208,6 +208,8 @@ MEDIATOR = build_pattern(
         "A component cannot be reused elsewhere because it depends on too many others.",
         "The rules of how components affect each other are scattered across them and "
         "should live in one place.",
+        "You find yourself creating many component subclasses just to reuse some basic "
+        "behaviour in different contexts.",
     ],
     pitfalls=[
         "The mediator can grow into a god object that knows and does too much.",
@@ -261,8 +263,9 @@ MEDIATOR = build_pattern(
         ),
         Fact(
             id="vs-observer",
-            text="Observer sets up one-way subscriptions that can change at runtime; a "
-            "mediator is often built on top of it.",
+            text="Observer sets up one-way subscriptions that can change at runtime. A "
+            "popular way to build a mediator is on Observer, but components can just as "
+            "well hold a permanent link to one mediator.",
         ),
     ],
     related=[
@@ -273,8 +276,19 @@ MEDIATOR = build_pattern(
         ),
         Related(
             pattern_id="observer",
-            distinction="Components can notify a mediator through Observer-style "
-            "subscriptions; Mediator is about where the rules live.",
+            distinction="A popular mediator is built on Observer: it publishes, "
+            "components subscribe. But Mediator is about where the rules live, and works "
+            "without subscriptions too.",
+        ),
+        Related(
+            pattern_id="command",
+            distinction="Command makes one-way links between senders and receivers; "
+            "Mediator removes direct links and routes everything through one object.",
+        ),
+        Related(
+            pattern_id="chain-of-responsibility",
+            distinction="A chain hands a request along until one handler deals with it; "
+            "Mediator routes communication through one central object.",
         ),
     ],
     steps=[
@@ -375,10 +389,10 @@ MEDIATOR = build_pattern(
             role=StepRole.PITFALL,
             lane="mediator",
             explanation=(
-                "All the interaction logic now sits in one class, which can swell into "
-                "a god object. A facade also stands in front of many objects, but they "
-                "never know about it; and Observer is often how components notify a "
-                "mediator."
+                "All the interaction logic now sits in one class, which can swell into a "
+                "god object. A facade also stands in front of many objects, but they "
+                "never know about it; and a popular way to build a mediator is on "
+                "Observer."
             ),
             teaches=("god-object", "vs-facade", "vs-observer"),
         ),

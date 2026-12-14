@@ -243,10 +243,11 @@ STATE = build_pattern(
         "giving each state its own class."
     ),
     when_to_use=[
-        "An object behaves differently depending on its state, and has several states "
-        "with clear transitions between them.",
+        "An object behaves differently depending on its state, there are many states, "
+        "and the state-specific code changes often.",
         "Methods are full of conditionals on a status field, repeated across the class.",
         "New states are expected, and adding one should not mean editing every method.",
+        "Similar states and transitions repeat code that could move into shared base classes.",
     ],
     pitfalls=[
         "For a few states that rarely change, a class per state is overkill: a switch "
@@ -284,7 +285,8 @@ STATE = build_pattern(
         Fact(
             id="who-transitions",
             text="Transitions can be decided by the states (returning the next one, or "
-            "telling the context) or by the context itself.",
+            "telling the context), by the context itself, or by the client; whichever "
+            "code does it depends on the concrete states.",
         ),
         Fact(
             id="state-classes",
@@ -305,8 +307,9 @@ STATE = build_pattern(
         ),
         Fact(
             id="vs-strategy",
-            text="Strategies are chosen by the client and do not know each other; states "
-            "replace each other and know who comes next.",
+            text="State can be seen as an extension of Strategy: strategies are "
+            "independent and unaware of each other, while states may know each other and "
+            "change the context's state themselves.",
         ),
         Fact(
             id="shared-states",
@@ -317,13 +320,18 @@ STATE = build_pattern(
     related=[
         Related(
             pattern_id="strategy",
-            distinction="Same structure. A strategy is picked by the client; a state "
-            "switches itself to the next state.",
+            distinction="Same structure. Strategies are independent of each other; "
+            "states may switch the context to the next state themselves.",
         ),
         Related(
             pattern_id="flyweight",
             distinction="State objects with no fields can be shared between contexts, "
             "as flyweights.",
+        ),
+        Related(
+            pattern_id="bridge",
+            distinction="Bridge, State and Strategy share one shape, delegating to "
+            "helper objects, and solve different problems.",
         ),
     ],
     steps=[

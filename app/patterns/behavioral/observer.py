@@ -227,19 +227,25 @@ OBSERVER = build_pattern(
         Fact(
             id="vs-mediator",
             text="Observer sets up dynamic one-way links; a mediator centralises the "
-            "rules between components, and is often built on Observer.",
+            "rules between components. A popular mediator is built on Observer, but it "
+            "need not be.",
         ),
     ],
     related=[
         Related(
             pattern_id="mediator",
-            distinction="A mediator centralises how components interact; Observer is "
-            "often the mechanism components use to notify it.",
+            distinction="A mediator centralises how components interact. A popular "
+            "mediator is built on Observer, but Observer alone has no central object.",
         ),
         Related(
             pattern_id="chain-of-responsibility",
             distinction="A chain passes a request along until one handler deals with "
             "it; Observer tells every subscriber at once.",
+        ),
+        Related(
+            pattern_id="command",
+            distinction="Command wires a sender to a receiver one way; Observer lets "
+            "receivers subscribe and unsubscribe at runtime.",
         ),
     ],
     steps=[
@@ -357,8 +363,9 @@ OBSERVER = build_pattern(
             lane="publisher",
             explanation=(
                 "Nothing promises who hears first. A listener that never unsubscribes "
-                "stays in memory and keeps reacting. And a mediator, which holds the "
-                "rules between components, is often wired up with this very pattern."
+                "stays in memory and keeps reacting. And a popular way to build a "
+                "mediator, which holds the rules between components, is on this very "
+                "pattern."
             ),
             teaches=("no-order", "lapsed-listener", "vs-mediator"),
         ),

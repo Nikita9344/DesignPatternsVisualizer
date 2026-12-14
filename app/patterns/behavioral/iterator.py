@@ -219,6 +219,7 @@ ITERATOR = build_pattern(
         "Clients need the same loop to work over different kinds of collection.",
         "Several traversals must run at the same time, or a collection needs more than "
         "one way to be walked.",
+        "Traversal code is bulky and repeated, and it blurs the business logic around it.",
     ],
     pitfalls=[
         "For a plain list, a hand-written iterator is overkill: use the language's own.",
@@ -252,7 +253,8 @@ ITERATOR = build_pattern(
         Fact(
             id="own-position",
             text="Each iterator keeps its own position, so several traversals of one "
-            "collection can run at the same time.",
+            "collection can run at the same time, and one can be paused and continued "
+            "later.",
         ),
         Fact(
             id="collection-creates",
@@ -295,6 +297,10 @@ ITERATOR = build_pattern(
             pattern_id="visitor",
             distinction="An iterator walks a structure; a visitor is an operation run on "
             "each element. They are often used together.",
+        ),
+        Related(
+            pattern_id="memento",
+            distinction="A memento can capture the iteration state so it can be rolled back.",
         ),
     ],
     steps=[

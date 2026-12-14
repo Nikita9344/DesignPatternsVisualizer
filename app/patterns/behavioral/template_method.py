@@ -156,8 +156,9 @@ TEMPLATE_METHOD = build_pattern(
         "base class.",
         "The more steps and hooks, the harder the base class is to understand and keep "
         "stable.",
-        "A subclass that overrides a default step to do nothing can break what the "
-        "skeleton expects.",
+        "A subclass that suppresses a default step can break what the skeleton expects, "
+        "a Liskov Substitution violation.",
+        "Clients are limited to the skeleton the base class provides.",
     ],
     layout={
         "Shipment": (1, 0),
@@ -198,19 +199,22 @@ TEMPLATE_METHOD = build_pattern(
         ),
         Fact(
             id="vs-strategy",
-            text="Template Method varies steps through subclasses; Strategy swaps a "
-            "whole algorithm through an object at runtime.",
+            text="Template Method varies steps through subclasses, decided at class "
+            "level; Strategy supplies behaviour through an object, so it can change at "
+            "runtime.",
         ),
     ],
     related=[
         Related(
             pattern_id="strategy",
-            distinction="Template Method varies parts of an algorithm by inheritance; "
-            "Strategy swaps the whole algorithm by composition.",
+            distinction="Template Method alters parts of an algorithm by inheritance, so "
+            "it is static; Strategy supplies behaviour as an object and can change at "
+            "runtime.",
         ),
         Related(
             pattern_id="factory-method",
-            distinction="A factory method is often one step of a template method.",
+            distinction="A factory method is a specialisation of Template Method, and "
+            "may also be one step of a larger one.",
         ),
     ],
     steps=[

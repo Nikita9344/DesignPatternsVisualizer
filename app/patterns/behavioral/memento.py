@@ -198,7 +198,7 @@ MEMENTO = build_pattern(
         "object makes a snapshot that only it can read."
     ),
     when_to_use=[
-        "You need undo, checkpoints or rollback of an object's state.",
+        "You need undo, checkpoints, or a rollback when an operation fails.",
         "Saving state from outside would mean exposing fields or adding setters that "
         "bypass the object's own rules.",
     ],
@@ -237,7 +237,8 @@ MEMENTO = build_pattern(
         Fact(
             id="caretaker-opaque",
             text="The caretaker stores and returns snapshots but cannot read or change "
-            "what is inside them.",
+            "what is inside them. Keeping the history there also keeps the originator's "
+            "own code simpler.",
         ),
         Fact(
             id="java-privacy",
@@ -268,6 +269,11 @@ MEMENTO = build_pattern(
         Related(
             pattern_id="prototype",
             distinction="For simple objects, a clone can stand in for a memento.",
+        ),
+        Related(
+            pattern_id="iterator",
+            distinction="A memento can capture the current iteration state so it can be "
+            "rolled back.",
         ),
     ],
     steps=[

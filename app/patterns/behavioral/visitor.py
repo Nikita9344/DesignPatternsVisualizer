@@ -185,6 +185,9 @@ VISITOR = build_pattern(
         "writing instanceof chains for them.",
         "Operations change often but the set of types rarely does.",
         "You cannot, or should not, add every operation to the classes themselves.",
+        "An operation must run over every element of a complex structure, such as a tree.",
+        "A behaviour makes sense for only some classes of a hierarchy: the visitor "
+        "implements just the relevant visit methods and leaves the rest empty.",
     ],
     pitfalls=[
         "Adding a new element type means changing every visitor.",
@@ -223,7 +226,8 @@ VISITOR = build_pattern(
         Fact(
             id="operation-per-class",
             text="Each operation is one visitor class, with its logic for every element "
-            "type in one place.",
+            "type in one place. A visitor can also accumulate a result as it goes, like "
+            "a running total.",
         ),
         Fact(
             id="new-operations-easy",
@@ -254,6 +258,11 @@ VISITOR = build_pattern(
             pattern_id="iterator",
             distinction="An iterator walks a structure; a visitor is the operation run "
             "on each element. They are often used together.",
+        ),
+        Related(
+            pattern_id="command",
+            distinction="A visitor can be seen as a powerful command: its objects run "
+            "operations over many different classes.",
         ),
     ],
     steps=[

@@ -135,6 +135,8 @@ STRATEGY = build_pattern(
         "The algorithm should be chosen, or changed, while the program runs.",
         "An algorithm's details should be hidden from the code that uses it, and tested "
         "on its own.",
+        "Many similar classes differ only in how they perform some behaviour: extract it "
+        "and merge the classes.",
     ],
     pitfalls=[
         "Clients must understand how strategies differ in order to choose one.",
@@ -184,8 +186,9 @@ STRATEGY = build_pattern(
         ),
         Fact(
             id="vs-state-template",
-            text="State has the same shape but switches itself; Template Method varies "
-            "steps by inheritance, Strategy by composition.",
+            text="State has the same shape but its states may switch themselves; "
+            "Template Method varies steps by inheritance (static), Strategy by "
+            "composition (runtime).",
         ),
     ],
     related=[
@@ -196,13 +199,24 @@ STRATEGY = build_pattern(
         ),
         Related(
             pattern_id="template-method",
-            distinction="Template Method varies parts of an algorithm through subclasses; "
-            "Strategy swaps the whole algorithm through an object.",
+            distinction="Template Method alters parts of an algorithm by subclassing, "
+            "decided at class level, so it is static. Strategy supplies behaviour as an "
+            "object, so it can change at runtime.",
         ),
         Related(
             pattern_id="command",
             distinction="Both wrap behaviour in an object. A command is an operation to "
             "run later; a strategy is one way of doing a job.",
+        ),
+        Related(
+            pattern_id="bridge",
+            distinction="Bridge, State and Strategy share one shape, delegating to "
+            "helper objects, and solve different problems.",
+        ),
+        Related(
+            pattern_id="decorator",
+            distinction="Decorator changes an object's skin by wrapping it; Strategy "
+            "changes its guts by swapping a part.",
         ),
     ],
     steps=[

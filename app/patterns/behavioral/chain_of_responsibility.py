@@ -272,12 +272,24 @@ CHAIN_OF_RESPONSIBILITY = build_pattern(
         ),
         Related(
             pattern_id="command",
-            distinction="Requests passed down a chain are often command objects.",
+            distinction="Handlers can be implemented as commands run over one context, "
+            "or the request itself can be a command passed down the chain.",
         ),
         Related(
             pattern_id="composite",
             distinction="A chain often follows a composite tree upwards, each child "
             "passing a request to its parent.",
+        ),
+        Related(
+            pattern_id="mediator",
+            distinction="Mediator removes direct links between senders and receivers: "
+            "they talk only through it. A chain hands one request along until a handler "
+            "takes it.",
+        ),
+        Related(
+            pattern_id="observer",
+            distinction="Observer lets receivers subscribe and unsubscribe at will; a "
+            "chain passes each request along until one handler deals with it.",
         ),
     ],
     steps=[

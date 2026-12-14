@@ -249,7 +249,7 @@ COMMAND = build_pattern(
     ),
     when_to_use=[
         "You need undo and redo.",
-        "Operations should be queued, scheduled, retried, logged or sent elsewhere to run.",
+        "Operations should be queued, scheduled, logged or sent elsewhere to run.",
         "Several triggers (a button, a shortcut, a menu item) should run the same "
         "operation without each knowing how it works.",
     ],
@@ -303,13 +303,14 @@ COMMAND = build_pattern(
         ),
         Fact(
             id="sender-decoupled",
-            text="Senders only create commands, so a button, a shortcut and a menu item "
-            "can all trigger the same one.",
+            text="Whatever reacts to a click only builds a command and hands it to an "
+            "invoker; it never calls the receiver, so a button, a shortcut and a menu "
+            "item can all trigger the same command.",
         ),
         Fact(
             id="more-uses",
-            text="The same objects enable queues, scheduling, logging, retries, remote "
-            "execution and macros (commands made of commands).",
+            text="The same objects enable queues, scheduling, logging, remote execution "
+            "and macros (commands made of commands).",
         ),
         Fact(
             id="costs",
@@ -330,6 +331,25 @@ COMMAND = build_pattern(
         Related(
             pattern_id="chain-of-responsibility",
             distinction="Requests passed along a chain are often command objects.",
+        ),
+        Related(
+            pattern_id="prototype",
+            distinction="Cloning commands lets you keep copies of them in the history.",
+        ),
+        Related(
+            pattern_id="visitor",
+            distinction="A visitor can be seen as a powerful command: its objects run "
+            "operations over many different classes.",
+        ),
+        Related(
+            pattern_id="mediator",
+            distinction="Command makes one-way links between senders and receivers; "
+            "Mediator removes direct links and routes everything through one object.",
+        ),
+        Related(
+            pattern_id="observer",
+            distinction="Command wires a sender to a receiver; Observer lets receivers "
+            "subscribe to and unsubscribe from a publisher at runtime.",
         ),
     ],
     steps=[
@@ -464,8 +484,8 @@ COMMAND = build_pattern(
             lane="commands",
             explanation=(
                 "Because requests are objects, the same design gives queues, scheduled "
-                "and retried jobs, audit logs and macros. The price: a class per "
-                "operation, and memory for every backup kept for undo."
+                "jobs, audit logs and macros. The price: a class per operation, and "
+                "memory for every backup kept for undo."
             ),
             teaches=("more-uses", "costs"),
         ),
