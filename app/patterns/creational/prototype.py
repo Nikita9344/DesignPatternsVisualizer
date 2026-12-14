@@ -675,7 +675,7 @@ PROTOTYPE = build_pattern(
     example_url="https://refactoring.guru/design-patterns/prototype/java/example",
     further_reading=[
         "Gamma, Helm, Johnson & Vlissides, Design Patterns: Elements of Reusable "
-        "Object-Oriented Software (1994), Prototype, pp. 117-126 - the original "
+        "Object-Oriented Software (1994), Prototype, from p. 117 - the original "
         "formulation, including the prototype manager (registry).",
         "Bloch, Effective Java, 3rd ed. (2018), Item 13 - override clone judiciously; "
         "why copy constructors and copy factories are the better route in Java.",

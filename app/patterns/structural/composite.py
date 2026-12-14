@@ -491,7 +491,7 @@ COMPOSITE = build_pattern(
     example_url="https://refactoring.guru/design-patterns/composite/java/example",
     further_reading=[
         "Gamma, Helm, Johnson & Vlissides, Design Patterns: Elements of Reusable "
-        "Object-Oriented Software (1994), Composite, pp. 163-173 - the original "
+        "Object-Oriented Software (1994), Composite, from p. 163 - the original "
         "formulation, including the transparency-versus-safety trade-off for child "
         "management.",
     ],

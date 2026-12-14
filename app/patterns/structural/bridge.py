@@ -443,7 +443,7 @@ BRIDGE = build_pattern(
     example_url="https://refactoring.guru/design-patterns/bridge/java/example",
     further_reading=[
         "Gamma, Helm, Johnson & Vlissides, Design Patterns: Elements of Reusable "
-        "Object-Oriented Software (1994), Bridge, pp. 151-161 - the original "
+        "Object-Oriented Software (1994), Bridge, from p. 151 - the original "
         "formulation: decouple an abstraction from its implementation.",
     ],
 )

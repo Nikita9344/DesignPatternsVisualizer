@@ -1,8 +1,9 @@
 """The Chain of Responsibility pattern, refactored into place one step at a time.
 
-Content follows the Gang of Four's original formulation; the linked reference is
-https://refactoring.guru/design-patterns/chain-of-responsibility. The example
-domain (checks an order must pass before it is accepted) is this project's own.
+Facts are cross-checked against
+https://refactoring.guru/design-patterns/chain-of-responsibility and grounded in
+the Gang of Four's original formulation. The example domain (checks an order
+must pass before it is accepted) is this project's own.
 """
 
 from __future__ import annotations
@@ -453,7 +454,7 @@ CHAIN_OF_RESPONSIBILITY = build_pattern(
     example_url="https://refactoring.guru/design-patterns/chain-of-responsibility/java/example",
     further_reading=[
         "Gamma, Helm, Johnson & Vlissides, Design Patterns: Elements of Reusable "
-        "Object-Oriented Software (1994), Chain of Responsibility, pp. 223-232 - the "
+        "Object-Oriented Software (1994), Chain of Responsibility, from p. 223 - the "
         "original formulation, including unhandled requests.",
     ],
 )

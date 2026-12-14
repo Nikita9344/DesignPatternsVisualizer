@@ -1,8 +1,8 @@
 """The Command pattern, refactored into place one step at a time.
 
-Content follows the Gang of Four's original formulation; the linked reference is
-https://refactoring.guru/design-patterns/command. The example domain (shopping-
-cart edits that can be undone) is this project's own.
+Facts are cross-checked against https://refactoring.guru/design-patterns/command
+and grounded in the Gang of Four's original formulation. The example domain
+(shopping- cart edits that can be undone) is this project's own.
 """
 
 from __future__ import annotations
@@ -564,7 +564,7 @@ COMMAND = build_pattern(
     example_url="https://refactoring.guru/design-patterns/command/java/example",
     further_reading=[
         "Gamma, Helm, Johnson & Vlissides, Design Patterns: Elements of Reusable "
-        "Object-Oriented Software (1994), Command, pp. 233-242 - the original "
+        "Object-Oriented Software (1994), Command, from p. 233 - the original "
         "formulation, including undo, redo and macro commands.",
     ],
 )

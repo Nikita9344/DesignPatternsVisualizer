@@ -1,8 +1,8 @@
 """The Visitor pattern, refactored into place one step at a time.
 
-Content follows the Gang of Four's original formulation; the linked reference is
-https://refactoring.guru/design-patterns/visitor. The example domain (tax and
-packing notes across different kinds of cart item) is this project's own.
+Facts are cross-checked against https://refactoring.guru/design-patterns/visitor
+and grounded in the Gang of Four's original formulation. The example domain (tax
+and packing notes across different kinds of cart item) is this project's own.
 """
 
 from __future__ import annotations
@@ -421,7 +421,7 @@ VISITOR = build_pattern(
     example_url="https://refactoring.guru/design-patterns/visitor/java/example",
     further_reading=[
         "Gamma, Helm, Johnson & Vlissides, Design Patterns: Elements of Reusable "
-        "Object-Oriented Software (1994), Visitor, pp. 331-344 - the original "
+        "Object-Oriented Software (1994), Visitor, from p. 331 - the original "
         "formulation, including the trade-off between adding operations and adding "
         "element types.",
     ],

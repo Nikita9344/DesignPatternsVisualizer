@@ -1,8 +1,9 @@
 """The Strategy pattern, refactored into place one step at a time.
 
-Content follows the Gang of Four's original formulation; the linked reference is
-https://refactoring.guru/design-patterns/strategy. The example domain
-(interchangeable ways of pricing delivery at checkout) is this project's own.
+Facts are cross-checked against
+https://refactoring.guru/design-patterns/strategy and grounded in the Gang of
+Four's original formulation. The example domain (interchangeable ways of pricing
+delivery at checkout) is this project's own.
 """
 
 from __future__ import annotations
@@ -379,7 +380,7 @@ STRATEGY = build_pattern(
     example_url="https://refactoring.guru/design-patterns/strategy/java/example",
     further_reading=[
         "Gamma, Helm, Johnson & Vlissides, Design Patterns: Elements of Reusable "
-        "Object-Oriented Software (1994), Strategy, pp. 315-323 - the original "
+        "Object-Oriented Software (1994), Strategy, from p. 315 - the original "
         "formulation, including when strategies are overkill.",
     ],
 )

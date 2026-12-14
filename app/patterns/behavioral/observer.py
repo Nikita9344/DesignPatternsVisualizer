@@ -1,8 +1,9 @@
 """The Observer pattern, refactored into place one step at a time.
 
-Content follows the Gang of Four's original formulation; the linked reference is
-https://refactoring.guru/design-patterns/observer. The example domain (an order
-telling interested parties when its status changes) is this project's own.
+Facts are cross-checked against
+https://refactoring.guru/design-patterns/observer and grounded in the Gang of
+Four's original formulation. The example domain (an order telling interested
+parties when its status changes) is this project's own.
 """
 
 from __future__ import annotations
@@ -418,7 +419,7 @@ OBSERVER = build_pattern(
     example_url="https://refactoring.guru/design-patterns/observer/java/example",
     further_reading=[
         "Gamma, Helm, Johnson & Vlissides, Design Patterns: Elements of Reusable "
-        "Object-Oriented Software (1994), Observer, pp. 293-303 - the original "
+        "Object-Oriented Software (1994), Observer, from p. 293 - the original "
         "formulation, including the push and pull models.",
     ],
 )

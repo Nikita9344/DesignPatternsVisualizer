@@ -1,8 +1,9 @@
 """The Template Method pattern, refactored into place one step at a time.
 
-Content follows the Gang of Four's original formulation; the linked reference is
-https://refactoring.guru/design-patterns/template-method. The example domain
-(dispatching domestic and international shipments) is this project's own.
+Facts are cross-checked against
+https://refactoring.guru/design-patterns/template-method and grounded in the
+Gang of Four's original formulation. The example domain (dispatching domestic
+and international shipments) is this project's own.
 """
 
 from __future__ import annotations

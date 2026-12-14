@@ -1,8 +1,8 @@
 """The Memento pattern, refactored into place one step at a time.
 
-Content follows the Gang of Four's original formulation; the linked reference is
-https://refactoring.guru/design-patterns/memento. The example domain (a seller's
-product listing with undo) is this project's own.
+Facts are cross-checked against https://refactoring.guru/design-patterns/memento
+and grounded in the Gang of Four's original formulation. The example domain (a
+seller's product listing with undo) is this project's own.
 """
 
 from __future__ import annotations
@@ -438,7 +438,7 @@ MEMENTO = build_pattern(
     example_url="https://refactoring.guru/design-patterns/memento/java/example",
     further_reading=[
         "Gamma, Helm, Johnson & Vlissides, Design Patterns: Elements of Reusable "
-        "Object-Oriented Software (1994), Memento, pp. 283-291 - the original "
+        "Object-Oriented Software (1994), Memento, from p. 283 - the original "
         "formulation, with narrow and wide interfaces to the memento.",
     ],
 )

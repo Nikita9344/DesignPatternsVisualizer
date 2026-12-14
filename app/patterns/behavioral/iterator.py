@@ -1,8 +1,9 @@
 """The Iterator pattern, refactored into place one step at a time.
 
-Content follows the Gang of Four's original formulation; the linked reference is
-https://refactoring.guru/design-patterns/iterator. The example domain (a
-catalogue that keeps products on shelves) is this project's own.
+Facts are cross-checked against
+https://refactoring.guru/design-patterns/iterator and grounded in the Gang of
+Four's original formulation. The example domain (a catalogue that keeps products
+on shelves) is this project's own.
 """
 
 from __future__ import annotations
@@ -483,7 +484,7 @@ ITERATOR = build_pattern(
     example_url="https://refactoring.guru/design-patterns/iterator/java/example",
     further_reading=[
         "Gamma, Helm, Johnson & Vlissides, Design Patterns: Elements of Reusable "
-        "Object-Oriented Software (1994), Iterator, pp. 257-271 - the original "
+        "Object-Oriented Software (1994), Iterator, from p. 257 - the original "
         "formulation, including internal versus external iterators.",
     ],
 )

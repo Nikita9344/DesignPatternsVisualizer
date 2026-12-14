@@ -631,7 +631,7 @@ FACTORY_METHOD = build_pattern(
     example_url="https://refactoring.guru/design-patterns/factory-method/java/example",
     further_reading=[
         "Gamma, Helm, Johnson & Vlissides, Design Patterns: Elements of Reusable "
-        "Object-Oriented Software (1994), Factory Method, pp. 107-116 - the original "
+        "Object-Oriented Software (1994), Factory Method, from p. 107 - the original "
         "formulation, including parameterised factory methods.",
         "Bloch, Effective Java, 3rd ed. (2018), Item 1 - static factory methods. A "
         "different idea with a similar name, but the source of the point that a "

@@ -611,7 +611,7 @@ BUILDER = build_pattern(
     example_url="https://refactoring.guru/design-patterns/builder/java/example",
     further_reading=[
         "Gamma, Helm, Johnson & Vlissides, Design Patterns: Elements of Reusable "
-        "Object-Oriented Software (1994), Builder, pp. 97-106 - the original "
+        "Object-Oriented Software (1994), Builder, from p. 97 - the original "
         "formulation, with the director and multiple representations.",
         "Bloch, Effective Java, 3rd ed. (2018), Item 2 - consider a builder when faced "
         "with many constructor parameters: the fluent builder idiom.",

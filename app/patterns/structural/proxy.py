@@ -391,7 +391,7 @@ PROXY = build_pattern(
     example_url="https://refactoring.guru/design-patterns/proxy/java/example",
     further_reading=[
         "Gamma, Helm, Johnson & Vlissides, Design Patterns: Elements of Reusable "
-        "Object-Oriented Software (1994), Proxy, pp. 207-217 - the original "
-        "formulation, with virtual, protection and remote proxies.",
+        "Object-Oriented Software (1994), Proxy, from p. 207 - the original formulation, "
+        "with virtual, protection and remote proxies.",
     ],
 )

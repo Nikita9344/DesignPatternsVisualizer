@@ -510,7 +510,7 @@ DECORATOR = build_pattern(
     example_url="https://refactoring.guru/design-patterns/decorator/java/example",
     further_reading=[
         "Gamma, Helm, Johnson & Vlissides, Design Patterns: Elements of Reusable "
-        "Object-Oriented Software (1994), Decorator, pp. 175-184 - the original "
+        "Object-Oriented Software (1994), Decorator, from p. 175 - the original "
         "formulation, with the 'skin versus guts' comparison to Strategy.",
     ],
 )

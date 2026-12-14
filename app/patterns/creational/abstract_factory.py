@@ -563,7 +563,7 @@ ABSTRACT_FACTORY = build_pattern(
     example_url="https://refactoring.guru/design-patterns/abstract-factory/java/example",
     further_reading=[
         "Gamma, Helm, Johnson & Vlissides, Design Patterns: Elements of Reusable "
-        "Object-Oriented Software (1994), Abstract Factory, pp. 87-95 - the original "
+        "Object-Oriented Software (1994), Abstract Factory, from p. 87 - the original "
         "formulation, including why new kinds of product are hard to support.",
     ],
 )

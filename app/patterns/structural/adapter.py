@@ -384,7 +384,7 @@ ADAPTER = build_pattern(
     example_url="https://refactoring.guru/design-patterns/adapter/java/example",
     further_reading=[
         "Gamma, Helm, Johnson & Vlissides, Design Patterns: Elements of Reusable "
-        "Object-Oriented Software (1994), Adapter, pp. 139-150 - the original "
+        "Object-Oriented Software (1994), Adapter, from p. 139 - the original "
         "formulation, with both class and object adapters.",
     ],
 )

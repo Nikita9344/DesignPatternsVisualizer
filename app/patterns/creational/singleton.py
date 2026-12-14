@@ -455,12 +455,12 @@ SINGLETON = build_pattern(
     example_url="https://refactoring.guru/design-patterns/singleton/java/example",
     further_reading=[
         "Gamma, Helm, Johnson & Vlissides, Design Patterns: Elements of Reusable "
-        "Object-Oriented Software (1994), Singleton, pp. 127-134 - the original "
+        "Object-Oriented Software (1994), Singleton, from p. 127 - the original "
         "formulation of the pattern.",
         "Bloch, Effective Java, 3rd ed. (2018), Item 3 (enforce the singleton "
         "property) and Item 83 (lazy initialisation) - the source of the static "
         "holder idiom and the local-variable form of double-checked locking.",
-        "Goetz et al., Java Concurrency in Practice (2006), section 16.2 - why "
-        "volatile is required for safe publication.",
+        "Goetz et al., Java Concurrency in Practice (2006), section 16.2.4 - "
+        "double-checked locking, and why the field must be volatile.",
     ],
 )

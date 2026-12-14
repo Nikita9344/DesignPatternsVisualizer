@@ -382,7 +382,7 @@ FLYWEIGHT = build_pattern(
     example_url="https://refactoring.guru/design-patterns/flyweight/java/example",
     further_reading=[
         "Gamma, Helm, Johnson & Vlissides, Design Patterns: Elements of Reusable "
-        "Object-Oriented Software (1994), Flyweight, pp. 195-206 - the original "
+        "Object-Oriented Software (1994), Flyweight, from p. 195 - the original "
         "formulation of intrinsic and extrinsic state.",
     ],
 )
