@@ -548,7 +548,6 @@ kbd {
 @media (max-width: 880px) {
   .columns { grid-template-columns: minmax(0, 1fr); }
   .detail-card { position: static; }
-  .page-header { padding-top: 24px; }
 }
 
 /* Attribution block inside the Sources disclosure. */

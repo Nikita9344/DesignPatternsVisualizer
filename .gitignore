@@ -15,3 +15,10 @@ htmlcov/
 
 # OS
 .DS_Store
+
+# IDE settings
+.idea/
+*.iml
+
+# The original project brief, kept locally only
+prompt.md

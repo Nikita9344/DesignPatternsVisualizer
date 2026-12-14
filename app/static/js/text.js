@@ -42,4 +42,3 @@ export function svg(tag, attrs = {}, text) {
 // Diagrams use a monospace font, so text width is a function of length and the
 // layout needs no DOM measurement (which also keeps it testable headlessly).
 export const MONO_CHAR = 6.7; // px per character at the 11px diagram font
-export const textWidth = (text) => text.length * MONO_CHAR;
