@@ -80,7 +80,10 @@ Keyboard: `←` / `→` to step, `R` to reset. `#singleton/4` links straight to 
 
 ## Tests
 
+The tests and linter need the development set on top of the runtime one:
+
 ```bash
+.venv/bin/python -m pip install -r requirements-dev.txt
 .venv/bin/python -m pytest              # unit, API, theme and attribution tests
 .venv/bin/python -m pytest -m javac     # compiles every Java snippet with a real JDK
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
