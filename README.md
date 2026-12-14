@@ -48,7 +48,8 @@ Beyond the colours, each walkthrough has:
   classes yellow, the client grey. Patterns with parallel hierarchies get a
   "ladder": one column per hierarchy, each concrete class across from its partner.
   Edges are routed only through the gaps between boxes, so none crosses a class
-  and none runs diagonally; labels never overlap, or, on "Run it" steps, a sequence diagram with `loop`, `alt` and
+  and none runs diagonally; every `uses`/`creates` arrow has its own label on its own
+  line, and labels never overlap, or, on "Run it" steps, a sequence diagram with `loop`, `alt` and
   `opt` boxes, with the executing lines marked in the code.
 - **Forks.** Where a pattern has real alternatives (double-checked locking,
   holder or enum), the step offers them side by side. The walkthrough continues

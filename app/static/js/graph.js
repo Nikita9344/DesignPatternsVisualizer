@@ -94,6 +94,35 @@ export function renderGraph(container, graph, { role }) {
   const rowIndex = compact(graph.nodes.map((n) => n.row));
   const sizes = new Map(graph.nodes.map((node) => [node.id, measure(node)]));
 
+  // An arrow that cannot be a short straight connector runs through the gap
+  // beside its source row, on a track of its own so its label has a line to
+  // sit on. Count them first, so each gap can be tall enough for its tracks.
+  const TRACK = 16;
+  const cells = new Map(graph.nodes.map((n) => [n.id, { c: colIndex.get(n.col), r: rowIndex.get(n.row) }]));
+  const filled = new Set([...cells.values()].map((x) => `${x.c},${x.r}`));
+  const rowsInUse = rowIndex.size;
+  const gapOf = (edge) => {
+    const a = cells.get(edge.source);
+    const b = cells.get(edge.target);
+    if (edge.source === edge.target || a.c === b.c) return null; // loop, gutter or straight
+    if (a.r === b.r) {
+      let blocked = false;
+      for (let c = Math.min(a.c, b.c) + 1; c < Math.max(a.c, b.c); c += 1) {
+        if (filled.has(`${c},${a.r}`)) blocked = true;
+      }
+      if (!blocked) return null; // neighbours: straight
+      return a.r < rowsInUse - 1 || rowsInUse === 1 ? a.r : a.r - 1;
+    }
+    return b.r > a.r ? a.r : a.r - 1;
+  };
+  const gapCount = new Map();
+  graph.edges.forEach((edge) => {
+    const g = gapOf(edge);
+    if (g !== null) gapCount.set(g, (gapCount.get(g) || 0) + 1);
+  });
+  // Tracks TRACK apart, and half a label of clearance above the first one.
+  const gapSize = (g) => Math.max(GAP_Y, TRACK * (gapCount.get(g) || 0) + 22);
+
   const colWidths = Array(colIndex.size).fill(0);
   const rowHeights = Array(rowIndex.size).fill(0);
   graph.nodes.forEach((node) => {
@@ -135,7 +164,7 @@ export function renderGraph(container, graph, { role }) {
   const colX = colWidths.map((_, c) =>
     left + colWidths.slice(0, c).reduce((sum, w, i) => sum + w + GAP_X + loopRoom(i), 0));
   const rowY = rowHeights.map((_, r) =>
-    top + rowHeights.slice(0, r).reduce((sum, h) => sum + h + GAP_Y, 0));
+    top + rowHeights.slice(0, r).reduce((sum, h, i) => sum + h + gapSize(i), 0));
 
   const boxes = new Map();
   graph.nodes.forEach((node) => {
@@ -149,7 +178,7 @@ export function renderGraph(container, graph, { role }) {
     left + MARGIN + (usesRightGutter ? GUTTER_ROOM : 0) + colWidths.reduce((sum, w) => sum + w, 0)
     + (colWidths.length - 1) * GAP_X + colWidths.reduce((sum, _, c) => sum + loopRoom(c), 0);
   let totalHeight =
-    top + MARGIN + rowHeights.reduce((sum, h) => sum + h, 0) + (rowHeights.length - 1) * GAP_Y;
+    top + MARGIN + rowHeights.reduce((sum, h) => sum + h, 0) + rowHeights.slice(0, -1).reduce((sum, _, i) => sum + gapSize(i), 0);
 
   const root = svg('svg', {
     class: 'diagram',
@@ -204,11 +233,17 @@ export function renderGraph(container, graph, { role }) {
   const occupied = new Set([...boxes.values()].map((b) => `${b.c},${b.r}`));
   const lastRow = rowHeights.length - 1;
   const rowGap = (r, below) =>
-    (below ? rowY[r] + rowHeights[r] + GAP_Y / 2 : rowY[r] - GAP_Y / 2);
+    (below ? rowY[r] + rowHeights[r] + gapSize(r) / 2 : rowY[r] - gapSize(r - 1) / 2);
   const colGap = (c, right) =>
     (right ? colX[c] + colWidths[c] + loopRoom(c) + GAP_X / 2 : colX[c] - GAP_X / 2);
   const tracks = new Map();
   let roomBelow = false;
+  const trackUse = new Map();
+  const track = (g) => {
+    const k = trackUse.get(g) || 0;
+    trackUse.set(g, k + 1);
+    return (k - ((gapCount.get(g) || 1) - 1) / 2) * TRACK;
+  };
   const fan = (key, step) => {
     const k = tracks.get(key) || 0;
     tracks.set(key, k + 1);
@@ -233,17 +268,9 @@ export function renderGraph(container, graph, { role }) {
     const x = (Math.max(a.x, b.x) + Math.min(a.x + a.width, b.x + b.width)) / 2 + spread;
     return a.y < b.y ? [x, a.y + a.height, x, b.y] : [x, a.y, x, b.y + b.height];
   };
-  // Several «creates» or «uses» arrows leaving one box share a single label
-  // where they leave it, rather than one label each crowding the same corner.
-  const bundleKey = (edge) =>
-    (['creates', 'uses'].includes(edge.kind) ? `${edge.source}|${edge.kind}` : null);
-  const bundleCount = new Map();
-  const bundles = new Map();
   graph.edges.forEach((edge) => {
     const key = [edge.source, edge.target].sort().join('|');
     pairCount.set(key, (pairCount.get(key) || 0) + 1);
-    const bundle = bundleKey(edge);
-    if (bundle) bundleCount.set(bundle, (bundleCount.get(bundle) || 0) + 1);
   });
   const addLabel = (label, labelAt, isNew) => {
     const text = svg('text', {
@@ -321,7 +348,7 @@ export function renderGraph(container, graph, { role }) {
         const below = a.r < lastRow || lastRow === 0;
         if (below && a.r === lastRow) roomBelow = true;
         const side = below ? 'B' : 'T';
-        const hy = rowGap(a.r, below) + fan(`h${a.r}${below}`, 7);
+        const hy = rowGap(a.r, below) + track(below ? a.r : a.r - 1);
         const sx = a.x + a.width / 2 + fan(`p${edge.source}${side}`, 12);
         const tx = b.x + b.width / 2 + fan(`p${edge.target}${side}`, 12);
         const sy = below ? a.y + a.height : a.y;
@@ -338,7 +365,7 @@ export function renderGraph(container, graph, { role }) {
         const right = a.c > b.c;
         const sx = a.x + a.width / 2 + fan(`p${edge.source}${below ? 'B' : 'T'}`, 12);
         const sy = below ? a.y + a.height : a.y;
-        const hy = rowGap(a.r, below) + fan(`h${a.r}${below}`, 7);
+        const hy = rowGap(a.r, below) + track(below ? a.r : a.r - 1);
         const vx = colGap(b.c, right) + fan(`v${b.c}${right}`, 7);
         const ty = b.y + b.height / 2 + fan(`p${edge.target}${right ? 'R' : 'L'}`, 9);
         const tx = right ? b.x + b.width : b.x;
@@ -350,53 +377,17 @@ export function renderGraph(container, graph, { role }) {
           : { x: vx + (right ? 4 : -4), y: (hy + ty) / 2, anchor: right ? 'start' : 'end' };
       }
     }
-    const bundle = bundleKey(edge);
-    if (bundle && bundleCount.get(bundle) > 1) {
-      const first = group.firstChild;
-      const start = first.tagName === 'line'
-        ? [Number(first.getAttribute('x1')), Number(first.getAttribute('y1'))]
-        : first.getAttribute('d').slice(1).split(/[ ,]/).slice(0, 2).map(Number);
-      if (!bundles.has(bundle)) bundles.set(bundle, { label, box: a, members: [] });
-      bundles.get(bundle).members.push({ start, labelAt, isNew: edge.is_new });
-    } else if (label) {
-      addLabel(label, labelAt, edge.is_new);
-    }
+    if (label) addLabel(label, labelAt, edge.is_new);
     root.append(group);
     edgeText.push(`${edge.source} ${EDGE_WORD[edge.kind]} ${edge.target}${edge.label && edge.kind !== 'creates' ? ` (${edge.label})` : ''}`);
   });
 
   if (roomBelow) {
-    // Half a gap to the first track, then 7px per extra track, plus a margin.
-    totalHeight += GAP_Y / 2 + 7 * (tracks.get(`h${lastRow}true`) || 1);
+    // Half a gap to the middle track, then half the tracks, plus a margin.
+    totalHeight += gapSize(0) / 2 + (TRACK / 2) * (gapCount.get(0) || 1);
     root.setAttribute('height', String(Math.ceil(totalHeight)));
     root.setAttribute('viewBox', `0 0 ${Math.ceil(totalWidth)} ${Math.ceil(totalHeight)}`);
   }
-
-  bundles.forEach(({ label, box, members }) => {
-    // Arrows leaving through the same top or bottom side share one label,
-    // just beside them; any others keep a label each.
-    const bySide = new Map();
-    members.forEach((m) => {
-      const y = m.start[1];
-      const side = Math.abs(y - box.y) < 1 ? 'top'
-        : Math.abs(y - (box.y + box.height)) < 1 ? 'bottom' : null;
-      const key = side || `own${bySide.size}`;
-      if (!bySide.has(key)) bySide.set(key, []);
-      bySide.get(key).push(m);
-    });
-    bySide.forEach((group, side) => {
-      if (group.length < 2 || side.startsWith('own')) {
-        group.forEach((m) => addLabel(label, m.labelAt, m.isNew));
-        return;
-      }
-      const x = Math.min(...group.map((m) => m.start[0])) - 6;
-      const y = group[0].start[1];
-      // Clear of the box's "new" ring, which sits 4px outside it.
-      addLabel(label, {
-        x, y: side === 'top' ? y - 11 : y + 19, anchor: 'end',
-      }, group.some((m) => m.isNew));
-    });
-  });
 
   graph.nodes.forEach((node) => {
     const box = boxes.get(node.id);
