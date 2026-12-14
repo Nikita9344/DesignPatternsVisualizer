@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Patterns Visualizer</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23d6e4f7'/><rect x='3' y='3' width='10' height='3' rx='1' fill='%235a7ca8'/><rect x='3' y='10' width='10' height='3' rx='1' fill='%237fa87f'/></svg>">
+<meta name="color-scheme" content="light dark">
+<script>
+  /* Runs before first paint so a dark-mode reader never sees a light flash. */
+  (function () {
+    var theme = 'light';
+    try {
+      var saved = localStorage.getItem('theme');
+      theme = (saved === 'light' || saved === 'dark') ? saved
+        : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch (e) {}
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>
+<link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+
+<nav class="navbar" aria-label="Site">
+  <div class="navbar-inner">
+    <h1 class="brand">Design Patterns Visualizer</h1>
+    <button type="button" id="theme-toggle" class="theme-toggle" role="switch" aria-checked="false">
+      <span>Dark mode</span>
+      <span class="theme-track" aria-hidden="true"><span class="theme-knob"></span></span>
+    </button>
+  </div>
+</nav>
+
+<p class="tagline">Build each pattern one step at a time, in Java &mdash; then go practise it.</p>
+
+<nav class="tabs" id="tabs" role="tablist" aria-label="Design patterns"></nav>
+
+<main id="main" class="layout" aria-busy="true">
+
+  <section class="intro" aria-labelledby="pattern-name">
+    <div class="intro-head">
+      <h2 id="pattern-name">Loading&hellip;</h2>
+      <span class="chip" id="pattern-category"></span>
+    </div>
+    <p class="intent" id="pattern-intent"></p>
+    <details class="disclosure" id="when-to-use-wrap">
+      <summary>When to use it</summary>
+      <ul id="when-to-use"></ul>
+    </details>
+    <details class="disclosure" id="sources-wrap">
+      <summary>Sources</summary>
+      <ul id="further-reading"></ul>
+      <p class="sources-note">
+        Cross-checked against <a id="reference-link" href="https://refactoring.guru/design-patterns" rel="noreferrer noopener">refactoring.guru</a>.
+        All prose and Java in this app is written for it; no text, code or
+        illustrations are reproduced from that site.
+      </p>
+      <p class="sources-note" id="example-note" hidden>
+        Want a second take? <a id="example-link" href="https://refactoring.guru/design-patterns" target="_blank" rel="noreferrer noopener">Read their Java walkthrough of this pattern</a>
+        and compare it with the one here.
+      </p>
+    </details>
+  </section>
+
+  <section class="stage" aria-labelledby="stage-heading">
+    <div class="stage-head">
+      <h3 id="stage-heading" class="column-heading">The picture</h3>
+      <p class="stage-caption" id="stage-caption"></p>
+    </div>
+    <div class="stage-canvas" id="stage-canvas" role="img" aria-describedby="stage-text"></div>
+    <ol class="visually-hidden" id="stage-text"></ol>
+  </section>
+
+  <div class="columns">
+
+    <section class="flow-column" aria-labelledby="flow-heading">
+      <h3 id="flow-heading" class="column-heading">The flow</h3>
+      <div class="controls" role="group" aria-label="Step controls">
+        <button type="button" id="btn-back" class="btn">&larr; Back</button>
+        <button type="button" id="btn-next" class="btn btn-primary">Next &rarr;</button>
+        <button type="button" id="btn-reset" class="btn btn-quiet">Reset</button>
+        <p class="progress" id="progress" aria-live="polite"></p>
+      </div>
+      <p class="hint">Use <kbd>&larr;</kbd> <kbd>&rarr;</kbd> to step, <kbd>R</kbd> to reset.</p>
+
+      <!-- Not aria-live: the whole list re-renders each step, which would make a
+           screen reader re-announce every box. #progress announces instead. -->
+      <ol class="flowchart" id="flowchart"></ol>
+
+    </section>
+
+    <aside class="detail-column" aria-labelledby="detail-heading">
+      <h3 id="detail-heading" class="column-heading">This step</h3>
+      <div class="detail-card" id="step-detail">
+        <p class="placeholder">Press <strong>Next</strong> to start building the pattern.</p>
+      </div>
+    </aside>
+
+  </div>
+
+  <div class="reference">
+
+    <section class="legend" aria-labelledby="legend-heading">
+      <h3 id="legend-heading">What the colours mean</h3>
+      <p class="legend-note">Colours mean the same thing in every pattern.</p>
+      <ul id="legend-list"></ul>
+    </section>
+
+    <details class="facts collapsible" id="facts" data-key="facts">
+      <summary><h3 id="facts-heading">Key facts</h3></summary>
+      <ul id="facts-list"></ul>
+    </details>
+
+  </div>
+
+  <details class="pitfalls collapsible" id="pitfalls-section" data-key="pitfalls" hidden>
+    <summary><h3 id="pitfalls-heading">Before you use it in a design</h3></summary>
+    <ul id="pitfalls-list"></ul>
+  </details>
+
+  <details class="related collapsible" id="related-section" data-key="related" hidden>
+    <summary><h3 id="related-heading">Patterns to know alongside it</h3></summary>
+    <ul id="related-list"></ul>
+  </details>
+
+</main>
+
+<footer class="page-footer">
+  <p>Every Java snippet shown here compiles as written, checked by <code>javac</code> in the test suite. See <strong>Sources</strong> above for attribution.</p>
+</footer>
+
+<script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

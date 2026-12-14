@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "design-patterns-visualizer"
+version = "0.1.0"
+description = "Step-by-step visual walkthroughs of design patterns in Java."
+requires-python = ">=3.9"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.27",
+    "jinja2>=3.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.5"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not javac'"
+markers = [
+    "javac: compiles the Java snippets with a real JDK (run with -m javac)",
+]
+
+[tool.ruff]
+line-length = 95
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4"]
+# PEP 604 unions (X | None) are a runtime syntax error on 3.9, and Pydantic
+# evaluates field annotations at runtime, so Optional[...] stays.
+ignore = ["UP045"]
