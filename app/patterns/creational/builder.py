@@ -272,8 +272,8 @@ BUILDER = build_pattern(
         "are getting out of hand.",
         "The same construction process should produce different representations: an "
         "order and its receipt from one recipe.",
-        "You build composite structures step by step, even recursively, and the "
-        "product should stay out of reach until it is complete.",
+        "You build composite structures step by step, even recursively, with some steps "
+        "deferred, and the product should stay out of reach until it is complete.",
     ],
     pitfalls=[
         "More classes: one builder per representation, plus an optional director.",
@@ -315,7 +315,8 @@ BUILDER = build_pattern(
         Fact(
             id="products-unrelated",
             text="Products need not share a type, so the result is fetched from the "
-            "concrete builder, not through the interface.",
+            "concrete builder, not through the interface. (If every product comes from "
+            "one hierarchy, the interface can declare the fetch method.)",
         ),
         Fact(
             id="hidden-until-done",
@@ -363,6 +364,11 @@ BUILDER = build_pattern(
             pattern_id="factory-method",
             distinction="Designs often start with Factory Method and evolve into Builder "
             "once construction gets complicated.",
+        ),
+        Related(
+            pattern_id="bridge",
+            distinction="A director can play the abstraction and the builders the "
+            "implementations, so the two vary independently.",
         ),
     ],
     steps=[

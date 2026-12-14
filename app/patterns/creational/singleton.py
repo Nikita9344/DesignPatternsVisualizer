@@ -247,7 +247,8 @@ SINGLETON = build_pattern(
         Related(
             pattern_id="flyweight",
             distinction="Flyweight also shares instances, but keeps many immutable ones "
-            "keyed by their state. Singleton keeps exactly one.",
+            "keyed by their state. Singleton keeps exactly one, and that one may be "
+            "mutable.",
         ),
         Related(
             pattern_id="facade",

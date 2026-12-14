@@ -443,6 +443,11 @@ PROTOTYPE = build_pattern(
             distinction="Copying large Composite or Decorator structures is a natural "
             "fit for Prototype.",
         ),
+        Related(
+            pattern_id="command",
+            distinction="Cloning commands lets you keep copies of them in a history, "
+            "which helps when implementing undo.",
+        ),
     ],
     steps=[
         StepSpec(
