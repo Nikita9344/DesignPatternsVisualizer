@@ -162,3 +162,39 @@ class TestTrace:
                 token = re.sub(r"^new\s+", "", message.label).split("(")[0].strip()
                 line = files[message.code_ref.file][message.code_ref.line - 1]
                 assert token in line, (pattern.id, message.label, line)
+
+
+class TestStateMachine:
+    """A state diagram is drawn by hand, so it is checked against the Java."""
+
+    def test_every_state_is_a_class(self, patterns: list[Pattern]) -> None:
+        for pattern in patterns:
+            if not pattern.state_machine:
+                continue
+            files = {f.name for f in pattern.steps[-1].files}
+            for node in pattern.state_machine.nodes:
+                assert f"{node.id}.java" in files, (pattern.id, node.id)
+
+    def test_arrows_match_the_transitions_in_the_code(self, patterns: list[Pattern]) -> None:
+        for pattern in patterns:
+            if not pattern.state_machine:
+                continue
+            sources = {f.name[:-5]: f.source for f in pattern.steps[-1].files}
+            states = {node.id for node in pattern.state_machine.nodes}
+            drawn = {
+                (edge.source, edge.target, edge.label.removesuffix("()"))
+                for edge in pattern.state_machine.edges
+            }
+            # A transition in code: a method of one state class returning a new
+            # instance of another state class.
+            in_code = set()
+            for state in states:
+                method = None
+                for line in sources[state].splitlines():
+                    found = re.match(r"\s+public \w+ (\w+)\(", line)
+                    if found:
+                        method = found.group(1)
+                    for target in re.findall(r"new (\w+)\(", line):
+                        if target in states:
+                            in_code.add((state, target, method))
+            assert drawn == in_code, (pattern.id, drawn ^ in_code)

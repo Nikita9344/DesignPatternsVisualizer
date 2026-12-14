@@ -8,10 +8,16 @@ diagram that grows with the code, or a sequence diagram of the program running.
 
 The point is to get you to the practising part faster.
 
-Currently implemented: the **creational** family (Factory Method, Abstract
-Factory, Builder, Prototype, Singleton) and the **structural** family (Adapter,
-Bridge, Composite, Decorator, Facade, Flyweight, Proxy). The engine is built for
-all 22 Gang of Four patterns; the behavioral family comes next.
+All 22 Gang of Four patterns are implemented, in the three families:
+
+| Family | Patterns |
+| --- | --- |
+| Creational | Factory Method, Abstract Factory, Builder, Prototype, Singleton |
+| Structural | Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy |
+| Behavioral | Chain of Responsibility, Command, Iterator, Mediator, Memento, Observer, State, Strategy, Template Method, Visitor |
+
+Every example is set in one domain of this project's own, an online store, so
+the patterns can be compared side by side.
 
 ## How it works
 
@@ -129,6 +135,10 @@ snapshots, diffs them for highlights, derives and lays out the diagrams, and
 resolves the trace's snippets to line numbers (failing if one is missing or
 ambiguous). The registry-wide tests and the `javac` suite start covering the
 new pattern immediately.
+
+The one picture not derived from code is a pattern's state diagram (used by
+State). It is described as data, and a test checks every arrow against the
+transitions in the Java, and every transition in the Java against the arrows.
 
 ## API
 

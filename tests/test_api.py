@@ -47,10 +47,11 @@ def test_get_pattern_returns_everything_the_ui_renders(client: TestClient) -> No
 
 
 def test_unknown_pattern_is_a_helpful_404(client: TestClient) -> None:
-    response = client.get("/api/patterns/observer")
+    # Not a Gang of Four pattern, so it stays unknown once all 22 are built.
+    response = client.get("/api/patterns/interpreter-of-dreams")
     assert response.status_code == 404
     detail = response.json()["detail"]
-    assert "observer" in detail
+    assert "interpreter-of-dreams" in detail
     assert "singleton" in detail
 
 

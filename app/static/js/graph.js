@@ -148,7 +148,7 @@ export function renderGraph(container, graph, { role }) {
   const totalWidth =
     left + MARGIN + (usesRightGutter ? GUTTER_ROOM : 0) + colWidths.reduce((sum, w) => sum + w, 0)
     + (colWidths.length - 1) * GAP_X + colWidths.reduce((sum, _, c) => sum + loopRoom(c), 0);
-  const totalHeight =
+  let totalHeight =
     top + MARGIN + rowHeights.reduce((sum, h) => sum + h, 0) + (rowHeights.length - 1) * GAP_Y;
 
   const root = svg('svg', {
@@ -208,6 +208,7 @@ export function renderGraph(container, graph, { role }) {
   const colGap = (c, right) =>
     (right ? colX[c] + colWidths[c] + loopRoom(c) + GAP_X / 2 : colX[c] - GAP_X / 2);
   const tracks = new Map();
+  let roomBelow = false;
   const fan = (key, step) => {
     const k = tracks.get(key) || 0;
     tracks.set(key, k + 1);
@@ -315,7 +316,10 @@ export function renderGraph(container, graph, { role }) {
       } else if (a.r === b.r) {
         // Same row with a box in between: drop into the gap below (or above,
         // on the last row), run along it, and come back up into the target.
-        const below = a.r < lastRow;
+        // A single row has no gap above, so it detours below and the canvas
+        // grows to hold the detour.
+        const below = a.r < lastRow || lastRow === 0;
+        if (below && a.r === lastRow) roomBelow = true;
         const side = below ? 'B' : 'T';
         const hy = rowGap(a.r, below) + fan(`h${a.r}${below}`, 7);
         const sx = a.x + a.width / 2 + fan(`p${edge.source}${side}`, 12);
@@ -360,6 +364,13 @@ export function renderGraph(container, graph, { role }) {
     root.append(group);
     edgeText.push(`${edge.source} ${EDGE_WORD[edge.kind]} ${edge.target}${edge.label && edge.kind !== 'creates' ? ` (${edge.label})` : ''}`);
   });
+
+  if (roomBelow) {
+    // Half a gap to the first track, then 7px per extra track, plus a margin.
+    totalHeight += GAP_Y / 2 + 7 * (tracks.get(`h${lastRow}true`) || 1);
+    root.setAttribute('height', String(Math.ceil(totalHeight)));
+    root.setAttribute('viewBox', `0 0 ${Math.ceil(totalWidth)} ${Math.ceil(totalHeight)}`);
+  }
 
   bundles.forEach(({ label, box, members }) => {
     // Arrows leaving through the same top or bottom side share one label,

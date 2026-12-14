@@ -16,6 +16,7 @@ const MARGIN = 20;
 const SELF_W = 34;
 const FRAGMENT_HEAD = 26;
 const FRAGMENT_FOOT = 14;
+const NOTE_ROOM = 14;
 
 let uid = 0;
 
@@ -51,6 +52,10 @@ export function renderSequence(container, trace, { upto, from, role }) {
   const id = `s${(uid += 1)}`;
   const visible = trace.messages.slice(0, upto);
 
+  // A self call's label and note sit to the right of its loop. They may cross
+  // a neighbouring lifeline, but the canvas and any fragment must hold them.
+  const selfReach = (m) => SELF_W + 6
+    + Math.max(m.label.length, (m.note || '').length) * MONO_CHAR + 10;
   const widths = trace.actors.map((actor) => {
     const own = actor.label.length * MONO_CHAR + HEAD_PAD * 2;
     const labels = visible
@@ -64,13 +69,20 @@ export function renderSequence(container, trace, { upto, from, role }) {
     centres.push(x + width / 2);
     x += width;
   });
-  const totalWidth = x + MARGIN + SELF_W;
+  const selfEdge = visible.filter((m) => m.kind === 'self')
+    .map((m) => centres[trace.actors.findIndex((a) => a.id === m.source)] + selfReach(m));
+  const totalWidth = Math.max(x + MARGIN + SELF_W, ...selfEdge.map((e) => e + MARGIN));
   // A fragment's label tab needs room above its first message, and its box
   // needs room below its last one, so rows shift down past every fragment edge.
   const opened = (index) => trace.fragments.filter((f) => f.first <= index && f.first < upto).length;
   const closed = (index) => trace.fragments.filter((f) => f.last < index && f.first < upto).length;
+  // A note hangs below its message, so a fragment opening right after a noted
+  // message starts a little lower, clear of the note.
+  const noteBefore = (index) => trace.fragments.filter((f) => f.first < upto && f.first <= index
+    && f.first > 0 && trace.messages[f.first - 1].note).length;
   const rowY = (index) =>
-    TOP + HEAD_H + FIRST_ROW + index * ROW + opened(index) * FRAGMENT_HEAD + closed(index) * FRAGMENT_FOOT;
+    TOP + HEAD_H + FIRST_ROW + index * ROW + opened(index) * FRAGMENT_HEAD
+    + closed(index) * FRAGMENT_FOOT + noteBefore(index) * NOTE_ROOM;
   const totalHeight = rowY(Math.max(visible.length, 1)) + 10;
   const xOf = new Map(trace.actors.map((actor, i) => [actor.id, centres[i]]));
 
@@ -96,7 +108,9 @@ export function renderSequence(container, trace, { upto, from, role }) {
     const depth = trace.fragments.filter((other) => other !== fragment
       && other.first <= fragment.first && other.last >= fragment.last).length;
     const left = Math.min(...xs) - 60 + depth * 14;
-    const right = Math.max(...xs) + 60 + SELF_W - depth * 14;
+    const reach = inside.filter((m) => m.kind === 'self')
+      .map((m) => xOf.get(m.source) + selfReach(m));
+    const right = Math.max(Math.max(...xs) + 60 + SELF_W, ...reach) - depth * 14;
     const top = rowY(fragment.first) - 30 - FRAGMENT_HEAD + 4;
     const bottom = rowY(last) + 24 - depth * 6;
     const label = `${fragment.kind} [${fragment.label}]`;
