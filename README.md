@@ -222,7 +222,7 @@ Pattern content is cross-checked against
 [refactoring.guru](https://refactoring.guru/design-patterns/singleton) and
 grounded in the primary literature:
 
-- Gamma, Helm, Johnson & Vlissides, *Design Patterns* (1994), Singleton, pp. 127-134.
+- Gamma, Helm, Johnson & Vlissides, *Design Patterns* (1994), Singleton, from p. 127.
 - Bloch, *Effective Java*, 3rd ed. (2018), items 3 and 83.
 - Goetz et al., *Java Concurrency in Practice* (2006), section 16.2.
 
