@@ -8,9 +8,10 @@ diagram that grows with the code, or a sequence diagram of the program running.
 
 The point is to get you to the practising part faster.
 
-Currently implemented: the whole **creational** family: Factory Method,
-Abstract Factory, Builder, Prototype and Singleton. The engine is built for all
-22 Gang of Four patterns; structural and behavioral patterns come next.
+Currently implemented: the **creational** family (Factory Method, Abstract
+Factory, Builder, Prototype, Singleton) and the **structural** family (Adapter,
+Bridge, Composite, Decorator, Facade, Flyweight, Proxy). The engine is built for
+all 22 Gang of Four patterns; the behavioral family comes next.
 
 ## How it works
 
@@ -39,7 +40,9 @@ Beyond the colours, each walkthrough has:
 - **The picture.** A class diagram derived from the step's own code (never drawn
   by hand). Boxes are coloured by what the type is: contracts blue, concrete
   classes yellow, the client grey. Patterns with parallel hierarchies get a
-  "ladder": one column per hierarchy, each concrete class across from its partner, or, on "Run it" steps, a sequence diagram with `loop`, `alt` and
+  "ladder": one column per hierarchy, each concrete class across from its partner.
+  Edges are routed only through the gaps between boxes, so none crosses a class
+  and none runs diagonally; labels never overlap, or, on "Run it" steps, a sequence diagram with `loop`, `alt` and
   `opt` boxes, with the executing lines marked in the code.
 - **Forks.** Where a pattern has real alternatives (double-checked locking,
   holder or enum), the step offers them side by side. The walkthrough continues

@@ -117,6 +117,9 @@ TYPE_DECL = re.compile(
     r"(?P<kind>class|interface|enum|record)\s+(?P<name>[A-Z]\w*)"
     r"(?P<generics>\s*<[^{]*?>)?(?P<header>[^{]*)\{"
 )
+# A top-level declaration starts at column 0; its header may wrap onto
+# following lines (long extends/implements clauses) until the opening brace.
+TYPE_START = re.compile(rf"^(?:(?:{MODIFIERS})\s+)*(?:class|interface|enum|record)\s+[A-Z]\w*")
 METHOD = re.compile(
     rf"^(?P<mods>(?:(?:{MODIFIERS})\s+)*)(?:<[^>]+>\s+)?"
     r"(?:(?P<ret>[\w.<>\[\], ?]+?)\s+)?(?P<name>\w+)\s*\((?P<params>[^)]*)\)"
@@ -277,13 +280,19 @@ def parse_type(file_name: str, source: str) -> TypeInfo:
     clean = strip_comments_and_strings(source)
     lines = clean.splitlines()
 
-    decls = [(i, TYPE_DECL.match(line)) for i, line in enumerate(lines)]
-    decls = [(i, match) for i, match in decls if match]
-    if len(decls) != 1:
+    starts = [i for i, line in enumerate(lines) if TYPE_START.match(line)]
+    if len(starts) != 1:
         raise JavaParseError(
-            f"{file_name}: expected exactly one top-level type, found {len(decls)}"
+            f"{file_name}: expected exactly one top-level type, found {len(starts)}"
         )
-    start, decl = decls[0]
+    # Join a wrapped header up to its opening brace; the body starts after it.
+    start = starts[0]
+    while "{" not in lines[start] and start + 1 < len(lines):
+        start += 1
+    header = " ".join(line.strip() for line in lines[starts[0] : start + 1])
+    decl = TYPE_DECL.match(header)
+    if decl is None:
+        raise JavaParseError(f"{file_name}: cannot read the type declaration {header!r}")
 
     name = decl.group("name")
     if f"{name}.java" != file_name:

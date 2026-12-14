@@ -91,10 +91,14 @@ export function renderSequence(container, trace, { upto, from, role }) {
     const last = Math.min(fragment.last, upto - 1);
     const inside = trace.messages.slice(fragment.first, last + 1);
     const xs = inside.flatMap((m) => [xOf.get(m.source), xOf.get(m.target)]);
-    const left = Math.min(...xs) - 60;
-    const right = Math.max(...xs) + 60 + SELF_W;
+    // Nested fragments are inset by their depth, so an inner box never shares a
+    // border with the one around it.
+    const depth = trace.fragments.filter((other) => other !== fragment
+      && other.first <= fragment.first && other.last >= fragment.last).length;
+    const left = Math.min(...xs) - 60 + depth * 14;
+    const right = Math.max(...xs) + 60 + SELF_W - depth * 14;
     const top = rowY(fragment.first) - 30 - FRAGMENT_HEAD + 4;
-    const bottom = rowY(last) + 24;
+    const bottom = rowY(last) + 24 - depth * 6;
     const label = `${fragment.kind} [${fragment.label}]`;
     const isNew = fragment.first >= from || last >= from;
     const g = svg('g', { class: `fragment${isNew ? ' is-new' : ''}` });

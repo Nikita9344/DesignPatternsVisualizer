@@ -657,7 +657,7 @@ kbd {
   stroke-width: 4px;
   stroke-linejoin: round;
 }
-.edge.is-new .edge-label { fill: var(--ink); font-weight: 700; }
+.edge-label.is-new { fill: var(--ink); font-weight: 700; }
 
 .lifeline { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 4 4; }
 .actor-box { fill: var(--surface-sunken); stroke: var(--line); }
