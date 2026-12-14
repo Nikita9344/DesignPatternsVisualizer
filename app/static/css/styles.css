@@ -172,10 +172,16 @@ a { color: var(--link); }
   max-width: var(--page);
   margin: 0 auto 14px;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 8px;
   border-bottom: 1px solid var(--line);
   padding-bottom: 12px;
+}
+.tab-family {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 .tab {
   appearance: none;
@@ -202,9 +208,13 @@ a { color: var(--link); }
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--ink-soft);
-  margin: 0 2px 0 8px;
+  /* A shared width lines every family's first tab up in one column. */
+  min-width: 7.5rem;
 }
-.tab-category:first-child { margin-left: 0; }
+/* Too narrow for a label column: the label heads its own row of tabs. */
+@media (max-width: 640px) {
+  .tab-category { flex-basis: 100%; }
+}
 
 /* ---------- Layout ---------- */
 

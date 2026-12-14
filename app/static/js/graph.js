@@ -232,10 +232,31 @@ export function renderGraph(container, graph, { role }) {
     const x = (Math.max(a.x, b.x) + Math.min(a.x + a.width, b.x + b.width)) / 2 + spread;
     return a.y < b.y ? [x, a.y + a.height, x, b.y] : [x, a.y, x, b.y + b.height];
   };
+  // Several «creates» or «uses» arrows leaving one box share a single label
+  // where they leave it, rather than one label each crowding the same corner.
+  const bundleKey = (edge) =>
+    (['creates', 'uses'].includes(edge.kind) ? `${edge.source}|${edge.kind}` : null);
+  const bundleCount = new Map();
+  const bundles = new Map();
   graph.edges.forEach((edge) => {
     const key = [edge.source, edge.target].sort().join('|');
     pairCount.set(key, (pairCount.get(key) || 0) + 1);
+    const bundle = bundleKey(edge);
+    if (bundle) bundleCount.set(bundle, (bundleCount.get(bundle) || 0) + 1);
   });
+  const addLabel = (label, labelAt, isNew) => {
+    const text = svg('text', {
+      class: `edge-label${isNew ? ' is-new' : ''}`,
+      x: labelAt.x,
+      y: labelAt.y,
+      'text-anchor': labelAt.anchor || 'middle',
+    }, label);
+    if (labelAt.channel) {
+      if (!channelLabels.has(labelAt.channel)) channelLabels.set(labelAt.channel, []);
+      channelLabels.get(labelAt.channel).push({ text, ...labelAt });
+    }
+    labels.push(text);
+  };
 
   graph.edges.forEach((edge) => {
     const key = [edge.source, edge.target].sort().join('|');
@@ -325,21 +346,45 @@ export function renderGraph(container, graph, { role }) {
           : { x: vx + (right ? 4 : -4), y: (hy + ty) / 2, anchor: right ? 'start' : 'end' };
       }
     }
-    if (label) {
-      const text = svg('text', {
-        class: `edge-label${edge.is_new ? ' is-new' : ''}`,
-        x: labelAt.x,
-        y: labelAt.y,
-        'text-anchor': labelAt.anchor || 'middle',
-      }, label);
-      if (labelAt.channel) {
-        if (!channelLabels.has(labelAt.channel)) channelLabels.set(labelAt.channel, []);
-        channelLabels.get(labelAt.channel).push({ text, ...labelAt });
-      }
-      labels.push(text);
+    const bundle = bundleKey(edge);
+    if (bundle && bundleCount.get(bundle) > 1) {
+      const first = group.firstChild;
+      const start = first.tagName === 'line'
+        ? [Number(first.getAttribute('x1')), Number(first.getAttribute('y1'))]
+        : first.getAttribute('d').slice(1).split(/[ ,]/).slice(0, 2).map(Number);
+      if (!bundles.has(bundle)) bundles.set(bundle, { label, box: a, members: [] });
+      bundles.get(bundle).members.push({ start, labelAt, isNew: edge.is_new });
+    } else if (label) {
+      addLabel(label, labelAt, edge.is_new);
     }
     root.append(group);
     edgeText.push(`${edge.source} ${EDGE_WORD[edge.kind]} ${edge.target}${edge.label && edge.kind !== 'creates' ? ` (${edge.label})` : ''}`);
+  });
+
+  bundles.forEach(({ label, box, members }) => {
+    // Arrows leaving through the same top or bottom side share one label,
+    // just beside them; any others keep a label each.
+    const bySide = new Map();
+    members.forEach((m) => {
+      const y = m.start[1];
+      const side = Math.abs(y - box.y) < 1 ? 'top'
+        : Math.abs(y - (box.y + box.height)) < 1 ? 'bottom' : null;
+      const key = side || `own${bySide.size}`;
+      if (!bySide.has(key)) bySide.set(key, []);
+      bySide.get(key).push(m);
+    });
+    bySide.forEach((group, side) => {
+      if (group.length < 2 || side.startsWith('own')) {
+        group.forEach((m) => addLabel(label, m.labelAt, m.isNew));
+        return;
+      }
+      const x = Math.min(...group.map((m) => m.start[0])) - 6;
+      const y = group[0].start[1];
+      // Clear of the box's "new" ring, which sits 4px outside it.
+      addLabel(label, {
+        x, y: side === 'top' ? y - 11 : y + 19, anchor: 'end',
+      }, group.some((m) => m.isNew));
+    });
   });
 
   graph.nodes.forEach((node) => {
@@ -400,18 +445,24 @@ export function renderGraph(container, graph, { role }) {
     nodeText.push(`${kind} ${node.label}${node.is_new ? ' (new)' : ''}${memberText}`);
   });
 
+  // Labels on a shared channel start evenly spaced along their own segment.
+  const segments = new Map();
   channelLabels.forEach((group) => {
     group.forEach((entry, i) => {
       const x = entry.x1 + ((entry.x2 - entry.x1) * (i + 1)) / (group.length + 1);
       entry.text.setAttribute('x', String(x));
       entry.text.setAttribute('y', String(entry.y));
+      segments.set(entry.text, [Math.min(entry.x1, entry.x2), Math.max(entry.x1, entry.x2)]);
     });
   });
 
-  // Last resort for any collisions that remain (parallel edges in one gutter,
-  // labels from neighbouring channels): nudge a label down a line until it is
-  // clear of every label already placed. Widths come from the monospace
-  // metric, so this needs no DOM measurement.
+  // Then every label claims a little personal space, so neighbours never
+  // touch. Labels that cannot move sideways go first; a channel label then
+  // slides along its own line to the nearest clear spot, and only if there is
+  // none does a label step to the next line up or down. Widths come from the
+  // monospace metric, so this needs no DOM measurement.
+  const ROOM_X = 12;
+  const ROOM_Y = 6;
   const placed = [];
   const rectOf = (text) => {
     const width = text.textContent.length * MONO_CHAR;
@@ -421,16 +472,48 @@ export function renderGraph(container, graph, { role }) {
     const left = anchor === 'start' ? x : anchor === 'end' ? x - width : x - width / 2;
     return { left, right: left + width, top: y - 10, bottom: y + 3 };
   };
-  const clash = (r) => placed.some((q) =>
-    r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom);
-  labels.forEach((text) => {
-    let rect = rectOf(text);
-    for (let tries = 0; clash(rect) && tries < 6; tries += 1) {
-      text.setAttribute('y', String(Number(text.getAttribute('y')) + 13));
-      rect = rectOf(text);
+  // A label may sit right beside a box, but never on one or off the picture.
+  const blocked = (r) => r.left < 0 || r.top < 0 || r.right > totalWidth || r.bottom > totalHeight
+    || [...boxes.values()].some((b) => r.left < b.x + b.width - 1 && b.x + 1 < r.right
+      && r.top < b.y + b.height - 1 && b.y + 1 < r.bottom);
+  // How bad a spot is: 0 is clear, crowding a neighbour is tolerable, sitting
+  // on a box or off the picture is not.
+  const cost = (r) => (blocked(r) ? 1000 : 0)
+    + placed.filter((q) => r.left < q.right + ROOM_X && q.left < r.right + ROOM_X
+      && r.top < q.bottom + ROOM_Y && q.top < r.bottom + ROOM_Y).length;
+  const settle = (text) => {
+    const x0 = Number(text.getAttribute('x'));
+    const y0 = Number(text.getAttribute('y'));
+    // Candidates in order of preference: where it is, sliding along its own
+    // channel line, then stepping a full line up or down.
+    const candidates = [[x0, y0]];
+    const span = segments.get(text);
+    if (span) {
+      const half = (text.textContent.length * MONO_CHAR) / 2;
+      for (let d = 8; d <= span[1] - span[0]; d += 8) {
+        [x0 - d, x0 + d].forEach((x) => {
+          if (x >= span[0] + half + 4 && x <= span[1] - half - 4) candidates.push([x, y0]);
+        });
+      }
     }
-    placed.push(rect);
-  });
+    const step = 13 + ROOM_Y + 1;
+    for (let k = 1; k <= 8; k += 1) {
+      candidates.push([x0, y0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * step]);
+    }
+    let best = null;
+    for (const [x, y] of candidates) {
+      text.setAttribute('x', String(x));
+      text.setAttribute('y', String(y));
+      const score = cost(rectOf(text));
+      if (!best || score < best.score) best = { x, y, score };
+      if (score === 0) break;
+    }
+    text.setAttribute('x', String(best.x));
+    text.setAttribute('y', String(best.y));
+    placed.push(rectOf(text));
+  };
+  labels.filter((text) => !segments.has(text)).forEach(settle);
+  labels.filter((text) => segments.has(text)).forEach(settle);
 
   // Edge labels last, on their halo, so no line or box ever hides one.
   const labelLayer = svg('g', { class: 'edge-labels' });

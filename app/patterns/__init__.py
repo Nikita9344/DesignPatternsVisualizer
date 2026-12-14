@@ -1,52 +1,22 @@
-"""Pattern content. Each module here defines exactly one ``Pattern`` object.
+"""Pattern content, one sub-package per Gang of Four family.
 
-Adding a pattern means adding a module and listing it in ``ALL_PATTERNS``.
-Nothing else in the app, and nothing in the frontend, needs to change.
+Each module defines exactly one ``Pattern``; each family's ``__init__`` lists
+its patterns in ``PATTERNS``. Adding a pattern means adding a module to the
+right family and listing it there. Nothing else in the app, and nothing in the
+frontend, needs to change.
 """
 
 from __future__ import annotations
 
-from app.patterns.abstract_factory import ABSTRACT_FACTORY
-from app.patterns.adapter import ADAPTER
-from app.patterns.bridge import BRIDGE
-from app.patterns.builder import BUILDER
-from app.patterns.composite import COMPOSITE
-from app.patterns.decorator import DECORATOR
-from app.patterns.facade import FACADE
-from app.patterns.factory_method import FACTORY_METHOD
-from app.patterns.flyweight import FLYWEIGHT
-from app.patterns.prototype import PROTOTYPE
-from app.patterns.proxy import PROXY
-from app.patterns.singleton import SINGLETON
+from app.patterns import behavioral, creational, structural
 from app.schemas import Pattern
 
-ALL_PATTERNS: list[Pattern] = [
-    FACTORY_METHOD,
-    ABSTRACT_FACTORY,
-    BUILDER,
-    PROTOTYPE,
-    SINGLETON,
-    ADAPTER,
-    BRIDGE,
-    COMPOSITE,
-    DECORATOR,
-    FACADE,
-    FLYWEIGHT,
-    PROXY,
-]
+FAMILIES = {
+    "creational": creational.PATTERNS,
+    "structural": structural.PATTERNS,
+    "behavioral": behavioral.PATTERNS,
+}
 
-__all__ = [
-    "ABSTRACT_FACTORY",
-    "ADAPTER",
-    "BRIDGE",
-    "ALL_PATTERNS",
-    "BUILDER",
-    "COMPOSITE",
-    "DECORATOR",
-    "FACADE",
-    "FLYWEIGHT",
-    "FACTORY_METHOD",
-    "PROTOTYPE",
-    "PROXY",
-    "SINGLETON",
-]
+ALL_PATTERNS: list[Pattern] = [pattern for family in FAMILIES.values() for pattern in family]
+
+__all__ = ["ALL_PATTERNS", "FAMILIES"]

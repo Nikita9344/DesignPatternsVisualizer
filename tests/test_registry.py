@@ -12,6 +12,7 @@ import pytest
 
 from app import registry
 from app.engine.java_structure import parse_snapshot
+from app.patterns import FAMILIES
 from app.schemas import Pattern, StepRole
 from tests.conftest import every_snapshot
 
@@ -48,6 +49,12 @@ def test_summaries_match_the_patterns(patterns: list[Pattern]) -> None:
     summaries = registry.list_summaries()
     assert [s.id for s in summaries] == [p.id for p in patterns]
     assert [s.step_count for s in summaries] == [len(p.steps) for p in patterns]
+
+
+def test_each_pattern_is_filed_under_its_own_family() -> None:
+    for family, members in FAMILIES.items():
+        for pattern in members:
+            assert pattern.category.value == family, pattern.id
 
 
 def test_duplicate_ids_are_rejected(patterns: list[Pattern]) -> None:

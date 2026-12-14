@@ -102,8 +102,10 @@ app/
     authoring.py      StepSpec / OptionSpec / TraceSpec -> a validated Pattern
     java_structure.py derives class diagrams from the Java itself
     layout.py         lanes become columns, contracts sit above implementations
-  patterns/
-    singleton.py      content only: prose, facts, and the Java each step changes
+  patterns/           content only: prose, facts, and the Java each step changes
+    creational/       one module per pattern, listed in the family's PATTERNS
+    structural/
+    behavioral/
   registry.py         the only module that knows which patterns exist
   main.py             FastAPI routes
   templates/          the single page
@@ -113,13 +115,14 @@ tests/
 
 ### Adding a pattern
 
-1. Write `app/patterns/<name>.py` calling `build_pattern(...)`. Each `StepSpec`
+1. Write `app/patterns/<family>/<name>.py` calling `build_pattern(...)`. Each `StepSpec`
    names only the Java files that step adds or changes. A fork step lists
    `OptionSpec`s instead and marks one `recommended`. A `TraceSpec` describes
    the runtime story, pointing at code by a snippet rather than a line number.
    For patterns with parallel hierarchies, declare `lanes` and pin each type to
    one with `type_lanes`.
-2. Add it to `ALL_PATTERNS` in `app/patterns/__init__.py`.
+2. Add it to `PATTERNS` in `app/patterns/<family>/__init__.py`, in catalogue
+   order.
 
 That is the whole job: no HTML, CSS or JavaScript. The engine accumulates the
 snapshots, diffs them for highlights, derives and lays out the diagrams, and
